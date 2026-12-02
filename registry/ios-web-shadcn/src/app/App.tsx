@@ -1,6 +1,10 @@
-import { RouterProvider } from "react-router";
-import { router } from "./routes";
+import { NavProvider } from "./nav";
+import { WorkbenchLayout } from "./components/WorkbenchLayout";
 
 export default function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <NavProvider>
+      <WorkbenchLayout />
+    </NavProvider>
+  );
 }

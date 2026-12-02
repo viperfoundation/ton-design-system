@@ -1,5 +1,5 @@
 import { ChevronRight, MessageCircle, User } from "lucide-react";
-import { Link } from "react-router";
+import { Link } from "../nav";
 
 export function Profile() {
   return (

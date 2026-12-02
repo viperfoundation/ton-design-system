@@ -10,7 +10,7 @@ The syntax is based on `TypeScript`.
 - Rsbuild
 - TailwindV4 & TDS (phi based design system font sizes, spacings) & Custom TMA TailwindCSS Plugins
 - Different themes. System & Dark & Light & TMA Theme.
-- Router (`react-router-dom`)
+- No router: one component in `App` (security tradeoff, see the main README)
 - Joint state between components using `zustand` (`src/stores/theme`)
 - Dev mode includes a convenient `biome-js` check and lint feature.
 - `dotlottie-rs` with lottie packs.

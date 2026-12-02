@@ -1,5 +1,5 @@
 import { Search, Edit, MessageCircle, User } from "lucide-react";
-import { Link } from "react-router";
+import { Link } from "../nav";
 import { conversations } from "../data/mockData";
 import { motion } from "motion/react";
 

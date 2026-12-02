@@ -1,6 +1,9 @@
 import { Download, Menu, RefreshCcw, Smartphone } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Outlet, useLocation } from "react-router";
+import { useNav } from "../nav";
+import { ConversationList } from "./ConversationList";
+import { ChatView } from "./ChatView";
+import { Profile } from "./Profile";
 import { cn } from "./ui/utils";
 import { downloadElementAsPng } from "../utils/downloadElementAsPng";
 
@@ -37,7 +40,7 @@ function getScreenshotFilename(pathname: string, width: number, height: number) 
 }
 
 export function WorkbenchLayout() {
-  const location = useLocation();
+  const location = { pathname: useNav().path };
   const previewRef = useRef<HTMLDivElement>(null);
   const [widthInput, setWidthInput] = useState(String(DEFAULT_WIDTH));
   const [heightInput, setHeightInput] = useState(String(DEFAULT_HEIGHT));
@@ -266,7 +269,7 @@ export function WorkbenchLayout() {
                 }}
               >
                 <div ref={previewRef} className="h-full w-full overflow-hidden bg-black">
-                  <Outlet />
+                  {location.pathname.startsWith("/chat/") ? <ChatView /> : location.pathname === "/profile" ? <Profile /> : <ConversationList />}
                 </div>
               </div>
             </div>

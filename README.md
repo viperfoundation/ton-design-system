@@ -65,6 +65,12 @@
 
 [`ton-design-system/registry/ios-web-shadcn`](https://github.com/viperfoundation/ton-design-system/blob/master/registry/ios-web-shadcn)
 
+## No router (security tradeoff)
+
+The demos (`registry/patterns-react`, `registry/ios-web-shadcn`) have no router. Each `App` renders one component: one page with the demos, and the iOS mock switches its screens with React state.
+
+Yes, one component in `App` is an anti-pattern for a real app. We chose it on purpose: `react-router` kept getting security advisories (ReDoS in path matching, open redirects, CSRF and XSS bypasses, prototype pollution in its SSR deserializer, 12 Dependabot alerts here at once). A design-system demo needs no URLs, so the dependency was not worth its risk. Fewer dependencies, fewer advisories. If you build a real app on TDS, add the router you trust and keep it updated.
+
 ## License
 
 MIT

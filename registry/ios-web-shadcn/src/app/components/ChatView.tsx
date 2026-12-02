@@ -1,11 +1,11 @@
 import { ChevronLeft, Info, Send } from "lucide-react";
-import { Link, useParams } from "react-router";
+import { Link, useNav } from "../nav";
 import { conversations, messagesByConversation } from "../data/mockData";
 import { motion } from "motion/react";
 import { useState } from "react";
 
 export function ChatView() {
-  const { id } = useParams();
+  const id = useNav().path.replace(/^\/chat\//, "");
   const conversation = conversations.find((c) => c.id === id);
   const messages = messagesByConversation[id || ""] || [];
   const [inputValue, setInputValue] = useState("");
