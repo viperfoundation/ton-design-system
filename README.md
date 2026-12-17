@@ -3,20 +3,14 @@
 Design tokens, a Tailwind CSS v4 theme and ready-made demos for apps on TON.
 The npm package is not maintained for now: clone the repo and copy what you need from `registry/`.
 
-## Highlights
+## What's inside
 
-- **Tailwind CSS v4.** Utility-first, atomic classes, fast feedback with `rsbuild`.
-- **Design tokens.** Colours, type and spacing as tokens; sizes and spacing follow the golden ratio.
-- **Lightweight.** Few dependencies and no router in the demos (see below).
-- **Registry.** Ready demos in [`registry/`](./registry/README.md) to copy and edit.
-- **Apple Studio.** macOS and iPhone mockups of Viper Messenger and Viper Browser, live in the browser.
+- **Theme and tokens** (`package/index.css`): a Tailwind CSS v4 theme. Colours (TON blue, Telegram, orange, black, white), spacing, type and borders are CSS variables; the scale steps use the golden ratio (1.618).
+- **Patterns React** (`registry/patterns-react`): a React 19 + Rsbuild page with the tokens, components (Button, Card, Badge, Typography) and patterns, including a Telegram Mini App theme.
+- **Apple Studio** (`registry/apple-studio`): macOS and iPhone mockups of Viper Messenger and Viper Browser, plain HTML that runs in the browser.
+- **Few dependencies**: no router in the demos (see below).
 
 ## Registry
-
-| Folder | What it is |
-| --- | --- |
-| [`registry/patterns-react`](./registry/patterns-react) | TDS foundations and patterns in React: colours, tokens, components, themes (incl. Telegram Mini App) |
-| [`registry/apple-studio`](./registry/apple-studio) | macOS and iPhone mockups of Viper Messenger and Viper Browser |
 
 ### Patterns (React)
 
