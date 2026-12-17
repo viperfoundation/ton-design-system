@@ -1,17 +1,7 @@
-[![NPM Version](https://img.shields.io/npm/v/@designervoid/ton-design-system.svg?style=flat&color=blue)](https://www.npmjs.com/package/@designervoid/ton-design-system)
-
 # TON Design System
 
 Design tokens, a Tailwind CSS v4 theme and ready-made demos for apps on TON.
-The npm package is [`@designervoid/ton-design-system`](https://www.npmjs.com/package/@designervoid/ton-design-system) (6.0.3): the theme object (`lib/index.js`, types in `lib/index.d.ts`), the Tailwind v4 CSS (`package/index.css`) and a `cli` that copies demos from `registry/`.
-
-## TDS Wiki
-
-[Home](https://github.com/viperfoundation/ton-design-system/wiki)  
-[Quick start](https://github.com/viperfoundation/ton-design-system/wiki/Quick-start)  
-[dotlottie](https://github.com/viperfoundation/ton-design-system/wiki/dotlottie)  
-[yanot-charts](https://github.com/viperfoundation/ton-design-system/wiki/yanot-charts)  
-[ton-connect](https://github.com/viperfoundation/ton-design-system/wiki/TON-Connect)
+The npm package is not maintained for now: clone the repo and copy what you need from `registry/`.
 
 ## Highlights
 
@@ -19,7 +9,6 @@ The npm package is [`@designervoid/ton-design-system`](https://www.npmjs.com/pac
 - **Design tokens.** Colours, type and spacing as tokens; sizes and spacing follow the golden ratio.
 - **Lightweight.** Few dependencies and no router in the demos (see below).
 - **Registry.** Ready demos in [`registry/`](./registry/README.md) to copy and edit.
-- **CLI.** Copy a demo or a component from the registry: see [Quick start](https://github.com/viperfoundation/ton-design-system/wiki/Quick-start).
 - **Apple Studio.** macOS and iPhone mockups of Viper Messenger and Viper Browser, live in the browser.
 
 ## Registry

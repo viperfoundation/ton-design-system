@@ -1,6 +1,6 @@
 # Registry
 
-Demos built on TDS. Copy one with the CLI (see [Quick start](https://github.com/viperfoundation/ton-design-system/wiki/Quick-start)) or clone the repo.
+Demos built on TDS. Clone the repo and copy the one you need.
 
 ## Contain
 
