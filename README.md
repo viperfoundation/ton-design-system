@@ -29,10 +29,6 @@ The npm package is [`@designervoid/ton-design-system`](https://www.npmjs.com/pac
 | [`registry/patterns-react`](./registry/patterns-react) | TDS foundations and patterns in React: colours, tokens, components, themes (incl. Telegram Mini App) |
 | [`registry/apple-studio`](./registry/apple-studio) | macOS and iPhone mockups of Viper Messenger and Viper Browser |
 
-### Patterns (React)
-
-![Patterns React](./docs/images/App.jpeg)
-
 ### Apple Studio
 
 A macOS desktop with Viper Browser and Viper Messenger windows,
