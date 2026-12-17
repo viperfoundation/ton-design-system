@@ -19,7 +19,7 @@ The syntax is based on `TypeScript`.
 ## Quick Start
 
 ```bash
-git clone git@github.com:systemdesigndao/ton-design-system.git
+git clone git@github.com:viperfoundation/ton-design-system.git
 
 cd ton-design-system/registry/patterns-react
 

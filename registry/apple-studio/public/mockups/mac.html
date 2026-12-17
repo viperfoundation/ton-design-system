@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440,height=900">
+<title>Desktop</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:900px;overflow:hidden;background:#0c1512}
+body{position:relative;font:13px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;color:#fff;-webkit-font-smoothing:antialiased;user-select:none;cursor:default}
+#wall{position:absolute;inset:0;background:
+ radial-gradient(1100px 700px at 78% 18%,rgba(64,201,140,.55),transparent 60%),
+ radial-gradient(900px 600px at 12% 88%,rgba(20,110,130,.6),transparent 60%),
+ radial-gradient(700px 500px at 45% 55%,rgba(10,60,48,.9),transparent 70%),
+ linear-gradient(160deg,#0f2b24 0%,#07130f 55%,#03100c 100%)}
+#wall:after{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 78% 18%,rgba(255,255,255,.025) 0 2px,transparent 2px 46px)}
+/* menu bar */
+#mb{position:absolute;left:0;right:0;top:0;height:25px;display:flex;align-items:center;gap:0;padding:0 10px;background:rgba(8,18,15,.42);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);z-index:9000;font-size:13px}
+#mb .it{padding:0 10px;height:23px;display:flex;align-items:center;border-radius:5px;color:rgba(255,255,255,.95)}
+#mb .it:hover,#mb .it.open{background:rgba(255,255,255,.18)}
+#mb .app{font-weight:700}
+#mb .glyph svg{width:15px;height:15px}
+#mb .sp{flex:1}
+#mb .st{display:flex;align-items:center;gap:14px;padding-right:6px}
+#mb .st svg{width:16px;height:16px}
+#clock{min-width:130px;text-align:right}
+#dd{position:absolute;top:26px;z-index:9001;min-width:220px;padding:5px;border-radius:8px;background:rgba(36,40,39,.86);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 40px rgba(0,0,0,.45);display:none}
+#dd.on{display:block}
+#dd div{padding:3px 10px;border-radius:5px;display:flex;justify-content:space-between;gap:30px;color:#eee}
+#dd div:hover{background:#2f7cf6}
+#dd div.dis{color:#777;background:none}
+#dd div span{color:#999}
+#dd hr{border:0;border-top:1px solid rgba(255,255,255,.12);margin:4px 8px}
+/* windows */
+.win{position:absolute;border-radius:12px;overflow:hidden;background:#1e1e1e;box-shadow:0 0 0 .5px rgba(0,0,0,.9),inset 0 0 0 .5px rgba(255,255,255,.18),0 30px 80px rgba(0,0,0,.55),0 8px 22px rgba(0,0,0,.35);display:flex;flex-direction:column;transform-origin:0 0;will-change:transform}
+.win.hidden{display:none}
+.win:not(.focus){box-shadow:0 0 0 .5px rgba(0,0,0,.9),inset 0 0 0 .5px rgba(255,255,255,.12),0 18px 50px rgba(0,0,0,.45)}
+.tbar{height:28px;flex:none;display:flex;align-items:center;gap:8px;padding:0 9px;background:#1e1e1e;position:relative}
+.tl{display:flex;gap:8px}
+.tl b{width:12px;height:12px;border-radius:50%;background:#4a4a4a;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25);display:grid;place-items:center;cursor:default}
+.focus .tl .c{background:#ff5f57}.focus .tl .m{background:#febc2e}.focus .tl .z{background:#28c840}
+.tl svg{width:8px;height:8px;opacity:0;stroke:rgba(0,0,0,.6);stroke-width:1.6;fill:none}
+.tl:hover svg{opacity:1}
+.tbar .name{margin-left:12px;font-weight:600;color:#bdbdbd;font-size:13px}
+.win:not(.focus) .tbar .name{color:#777}
+.win iframe{flex:1;border:0;width:100%;background:#1e1e1e;display:block}
+body.drag .win iframe{pointer-events:none}
+/* dock */
+#dock{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:6px;padding:6px 8px 7px;border-radius:20px;background:rgba(40,52,48,.38);backdrop-filter:blur(30px) saturate(1.5);-webkit-backdrop-filter:blur(30px) saturate(1.5);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25),0 10px 30px rgba(0,0,0,.3);z-index:8000}
+.di{width:54px;position:relative;display:flex;flex-direction:column;align-items:center;transition:transform .16s ease}
+.di:hover{transform:translateY(-8px) scale(1.18)}
+.di .ic{width:54px;height:54px;border-radius:12.5px;background-size:cover;background-position:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.di .dot{position:absolute;bottom:-5px;width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.85);opacity:0}
+.di.run .dot{opacity:1}
+.di .tip{position:absolute;bottom:72px;white-space:nowrap;padding:3px 10px;border-radius:7px;background:rgba(40,44,43,.9);border:1px solid rgba(255,255,255,.12);font-size:12.5px;display:none}
+.di:hover .tip{display:block}
+.di.bounce .ic{animation:bounce .55s ease 2}
+@keyframes bounce{40%{transform:translateY(-18px)}}
+.sep{width:1px;height:50px;background:rgba(255,255,255,.25);margin:0 4px 2px}
+.ph{display:grid;place-items:center}
+.ph svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.min-ghost{position:absolute;z-index:8500;pointer-events:none;border-radius:12px;overflow:hidden}
+</style>
+</head>
+<body>
+<div id="wall"></div>
+<div id="mb">
+  <span class="it glyph" data-m="sys"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" fill="#fff"/></svg></span>
+  <span class="it app" id="appName" data-m="app">Desktop</span>
+  <span class="it" data-m="file">File</span><span class="it" data-m="edit">Edit</span><span class="it" data-m="view">View</span><span class="it" data-m="window">Window</span><span class="it" data-m="help">Help</span>
+  <span class="sp"></span>
+  <span class="st">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="2.5" y="7" width="17" height="10" rx="3"/><rect x="4.5" y="9" width="11" height="6" rx="1.4" fill="#fff" stroke="none"/><path d="M21.5 10.5v3"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 9.5a13 13 0 0 1 18 0M6.2 13a8.5 8.5 0 0 1 11.6 0M9.4 16.4a4 4 0 0 1 5.2 0"/><circle cx="12" cy="19.4" r=".9" fill="#fff"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>
+    <span id="clock"></span>
+  </span>
+</div>
+<div id="dd"></div>
+<div id="desk"></div>
+<div id="dock">
+  <div class="di" data-app="messenger"><div class="ic" style="background-image:url(img/messenger.jpg)"></div><span class="dot"></span><span class="tip">Viper Messenger</span></div>
+  <div class="di" data-app="browser"><div class="ic" style="background-image:url(img/browser.jpg)"></div><span class="dot"></span><span class="tip">Viper Browser</span></div>
+  <span class="sep"></span>
+  <div class="di" data-ph="Files"><div class="ic ph" style="background:linear-gradient(#5fb2ff,#2c6fd6)"><svg viewBox="0 0 24 24"><path d="M3 7.5a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><span class="dot"></span><span class="tip">Files</span></div>
+  <div class="di" data-ph="Notes"><div class="ic ph" style="background:linear-gradient(#ffe58a,#f4c430)"><svg viewBox="0 0 24 24" style="stroke:#7a5a00"><path d="M6 7h12M6 11h12M6 15h8"/></svg></div><span class="dot"></span><span class="tip">Notes</span></div>
+  <div class="di" data-ph="Settings"><div class="ic ph" style="background:linear-gradient(#8e8e93,#4a4a4f)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg></div><span class="dot"></span><span class="tip">Settings</span></div>
+</div>
+<script src="i18n.js"></script>
+<script src="i18n-shell.js"></script>
+<script>
+'use strict';
+const t = I18N.t;
+I18N.tr(document.body);
+const APPS = {
+  messenger: { name: 'Viper Messenger', src: 'apps/messenger/index.html?form=mac' + I18N.q, w: 1040, h: 680, x: 120, y: 60 },
+  browser: { name: 'Viper Browser', src: 'apps/browser/index.html?form=mac' + I18N.q, w: 1360, h: 760, x: 40, y: 34 }, // near full size, menu bar and dock stay visible
+};
+const MENUS = {
+  sys: [['About This Computer'], ['System Settings…'], '-', ['Sleep'], ['Restart…'], ['Shut Down…']],
+  app: n => [[t('About {app}').replace('{app}', n)], '-', ['Settings…', '⌘,'], '-', [t('Hide {app}').replace('{app}', n), '⌘H'], [t('Quit {app}').replace('{app}', n), '⌘Q', 'quit']],
+  file: [['New Window', '⌘N'], ['New Tab', '⌘T'], '-', ['Close Window', '⌘W', 'close']],
+  edit: [['Undo', '⌘Z'], ['Redo', '⇧⌘Z'], '-', ['Cut', '⌘X'], ['Copy', '⌘C'], ['Paste', '⌘V'], ['Select All', '⌘A']],
+  view: [['Show Toolbar'], ['Enter Full Screen', '⌃⌘F', 'zoom']],
+  window: [['Minimize', '⌘M', 'min'], ['Zoom', '', 'zoom'], '-', ['Bring All to Front']],
+  help: [['Search'], ['Viper Help']],
+};
+const $ = s => document.querySelector(s);
+const wins = {}; let z = 10, focused = null;
+const dockIcon = app => document.querySelector(`.di[data-app="${app}"]`);
+
+function clock() {
+  const d = new Date();
+  $('#clock').textContent = d.toLocaleDateString(I18N.lang === 'en' ? 'en-GB' : I18N.locale, { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') + '  ' + d.toLocaleTimeString(I18N.lang === 'en' ? 'en-GB' : I18N.locale, { hour: '2-digit', minute: '2-digit' });
+}
+clock(); setInterval(clock, 10000);
+
+function build(app) {
+  const A = APPS[app];
+  const w = document.createElement('div');
+  w.className = 'win hidden';
+  Object.assign(w.style, { left: A.x + 'px', top: A.y + 'px', width: A.w + 'px', height: A.h + 'px' });
+  w.innerHTML = `<div class="tbar"><div class="tl"><b class="c" title="${t('Close')}"><svg viewBox="0 0 8 8"><path d="M1.5 1.5l5 5M6.5 1.5l-5 5"/></svg></b><b class="m" title="${t('Minimise')}"><svg viewBox="0 0 8 8"><path d="M1 4h6"/></svg></b><b class="z" title="${t('Zoom')}"><svg viewBox="0 0 8 8"><path d="M2 2h3.5L2 5.5zM6 6H2.5L6 2.5z" fill="rgba(0,0,0,.6)" stroke="none"/></svg></b></div><span class="name">${A.name}</span></div><iframe title="${A.name}" allow="clipboard-write"></iframe>`;
+  w.querySelector('iframe').src = A.src;
+  $('#desk').appendChild(w);
+  w.addEventListener('pointerdown', () => focus(app), true);
+  w.querySelector('.c').onclick = e => { e.stopPropagation(); close(app); };
+  w.querySelector('.m').onclick = e => { e.stopPropagation(); minimize(app); };
+  w.querySelector('.z').onclick = e => { e.stopPropagation(); zoom(app); };
+  const tb = w.querySelector('.tbar');
+  tb.addEventListener('dblclick', e => { if (!e.target.closest('.tl')) zoom(app); });
+  tb.addEventListener('pointerdown', e => {
+    if (e.target.closest('.tl')) return;
+    const sx = e.clientX, sy = e.clientY, ox = w.offsetLeft, oy = w.offsetTop;
+    tb.setPointerCapture(e.pointerId); document.body.classList.add('drag');
+    const mv = ev => { w.style.left = Math.max(120 - w.offsetWidth, Math.min(1320, ox + ev.clientX - sx)) + 'px'; w.style.top = Math.max(25, Math.min(860, oy + ev.clientY - sy)) + 'px'; };
+    const up = () => { tb.removeEventListener('pointermove', mv); tb.removeEventListener('pointerup', up); document.body.classList.remove('drag'); };
+    tb.addEventListener('pointermove', mv); tb.addEventListener('pointerup', up);
+  });
+  return wins[app] = { el: w, state: 'closed' };
+}
+
+function focus(app) {
+  if (focused === app && wins[app].el.style.zIndex == z) return;
+  Object.entries(wins).forEach(([k, v]) => v.el.classList.toggle('focus', k === app));
+  if (app) wins[app].el.style.zIndex = ++z;
+  focused = app;
+  $('#appName').textContent = app ? APPS[app].name : t('Desktop');
+}
+// Genie-like zoom between a dock icon and the window (transform only: cheap inside CSS3DRenderer).
+function fly(w, app, out) {
+  const r = dockIcon(app).querySelector('.ic').getBoundingClientRect();
+  const W = w.offsetWidth, H = w.offsetHeight;
+  const from = `translate(${r.left - w.offsetLeft}px,${r.top - w.offsetTop}px) scale(${r.width / W},${r.height / H})`;
+  const k = [{ transform: from, opacity: .4, borderRadius: '40px' }, { transform: 'none', opacity: 1, borderRadius: '12px' }];
+  return w.animate(out ? k.reverse() : k, { duration: out ? 380 : 420, easing: out ? 'cubic-bezier(.5,0,.75,.4)' : 'cubic-bezier(.2,.85,.25,1)', fill: out ? 'forwards' : 'none' }).finished;
+}
+
+function open(app) {
+  if (!APPS[app]) return;
+  const W = wins[app] || build(app);
+  const icon = dockIcon(app);
+  if (W.state === 'open') { focus(app); return; }
+  if (W.state === 'closed') { icon.classList.add('bounce'); setTimeout(() => icon.classList.remove('bounce'), 1100); }
+  W.el.getAnimations().forEach(a => a.cancel());
+  W.el.classList.remove('hidden'); W.state = 'open';
+  icon.classList.add('run');
+  focus(app);
+  fly(W.el, app, false);
+  notify('opened', app);
+}
+async function minimize(app) {
+  const W = wins[app]; if (!W || W.state !== 'open') return;
+  W.state = 'min';
+  await fly(W.el, app, true);
+  if (W.state === 'min') W.el.classList.add('hidden');
+  focusTop();
+  notify('minimized', app);
+}
+async function close(app) {
+  const W = wins[app]; if (!W || W.state === 'closed') return;
+  W.state = 'closed';
+  dockIcon(app).classList.remove('run');
+  await W.el.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.96)', opacity: 0 }], { duration: 180, easing: 'ease-in', fill: 'forwards' }).finished;
+  if (W.state === 'closed') W.el.classList.add('hidden');
+  focusTop();
+  notify('closed', app);
+}
+function zoom(app) {
+  const W = wins[app]; if (!W) return; const s = W.el.style, A = APPS[app];
+  if (W.zoomed) { Object.assign(s, W.zoomed); W.zoomed = null; }
+  else { W.zoomed = { left: s.left, top: s.top, width: s.width, height: s.height }; Object.assign(s, { left: '0px', top: '25px', width: '1440px', height: '800px' }); }
+}
+function focusTop() {
+  const open = Object.entries(wins).filter(([, v]) => v.state === 'open').sort((a, b) => b[1].el.style.zIndex - a[1].el.style.zIndex);
+  focus(open.length ? open[0][0] : null);
+}
+function notify(type, app) { if (parent !== window) parent.postMessage({ type, app, os: 'mac' }, '*'); }
+
+// A click inside an app iframe does not reach this document; the window blur tells us which one took focus.
+window.addEventListener('blur', () => setTimeout(() => {
+  const f = document.activeElement; if (!f || f.tagName !== 'IFRAME') return;
+  const app = Object.keys(wins).find(k => wins[k].el.contains(f)); if (app && focused !== app) focus(app);
+}, 0));
+
+document.querySelectorAll('.di').forEach(d => d.addEventListener('click', () => {
+  if (d.dataset.app) { const W = wins[d.dataset.app]; W && W.state === 'open' && focused === d.dataset.app ? minimize(d.dataset.app) : open(d.dataset.app); }
+  else { d.classList.add('bounce'); setTimeout(() => d.classList.remove('bounce'), 1100); }
+}));
+$('#desk').addEventListener('pointerdown', () => {});
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#mb,#dd')) hideMenu(); if (e.target === document.body || e.target.id === 'wall') focus(null); });
+
+// menu bar drop-downs
+function hideMenu() { $('#dd').classList.remove('on'); document.querySelectorAll('#mb .it').forEach(i => i.classList.remove('open')); }
+document.querySelectorAll('#mb .it').forEach(it => it.addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  if (it.classList.contains('open')) return hideMenu();
+  hideMenu();
+  let items = MENUS[it.dataset.m];
+  if (typeof items === 'function') items = items(focused ? APPS[focused].name : t('Desktop'));
+  const dd = $('#dd');
+  dd.innerHTML = items.map(x => x === '-' ? '<hr>' : `<div class="${(x[2] && !focused) ? 'dis' : ''}" data-a="${x[2] || ''}">${t(x[0])}<span>${x[1] || ''}</span></div>`).join('');
+  dd.style.left = it.offsetLeft + 'px'; dd.classList.add('on'); it.classList.add('open');
+  dd.querySelectorAll('div').forEach(d => d.onclick = () => {
+    const a = d.dataset.a; hideMenu(); if (!focused || !a) return;
+    ({ quit: close, close, min: minimize, zoom })[a](focused);
+  });
+}));
+
+// API: ?open=browser|messenger (comma list) and postMessage {type:'open'|'close'|'minimize'|'focus', app}
+window.addEventListener('message', e => {
+  const d = e.data || {}; const fn = { open, close, minimize, focus }[d.type];
+  if (fn && APPS[d.app]) fn(d.app);
+});
+const q = new URLSearchParams(location.search).get('open');
+if (q) q.split(',').forEach((a, i) => setTimeout(() => open(a.trim()), 300 + i * 500));
+if (parent !== window) parent.postMessage({ type: 'os-ready', os: 'mac' }, '*');
+</script>
+</body>
+</html>

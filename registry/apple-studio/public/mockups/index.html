@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apple Studio mockups</title>
+<link rel="icon" type="image/svg+xml" href="../raw.svg">
+<link rel="stylesheet" href="frames.css">
+<style>
+body{margin:0;padding:32px;background:#0b0f0e;color:#e8e8e8;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;font-weight:600;color:#9a9a9a;margin:36px 0 14px}
+p{margin:0;color:#8a8a8a}a{color:#3a8cf5}
+.row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+</style>
+</head>
+<body>
+<h1>Apple Studio mockups</h1>
+<p>Viper Messenger and Viper Browser in macOS and iPhone frames. Every frame is a plain iframe: open the source pages on their own too
+(<a href="mac.html?open=messenger,browser">mac.html</a>, <a href="iphone.html">iphone.html</a>,
+<a href="apps/messenger/index.html?form=mac">messenger</a>, <a href="apps/browser/index.html?form=mac">browser</a>). <code>?lang=ru|uk|es|pt-br</code> works on each.</p>
+
+<h2>macOS desktop</h2>
+<div class="as-mac" style="--w:1440px;--h:900px;--bar:0px;--s:.6"><iframe title="macOS desktop" src="mac.html?open=browser,messenger"></iframe></div>
+
+<h2>macOS windows</h2>
+<div class="row">
+  <div class="as-mac" style="--w:1040px;--h:680px;--s:.55"><div class="as-mac-bar"><i></i><i></i><i></i><span>Viper Messenger</span></div><iframe title="Viper Messenger (mac)" src="apps/messenger/index.html?form=mac"></iframe></div>
+  <div class="as-mac" style="--w:1360px;--h:760px;--s:.42"><div class="as-mac-bar"><i></i><i></i><i></i><span>Viper Browser</span></div><iframe title="Viper Browser (mac)" src="apps/browser/index.html?form=mac"></iframe></div>
+</div>
+
+<h2>iPhone</h2>
+<div class="row">
+  <div class="as-iphone" style="--s:.6"><iframe title="iPhone home" src="iphone.html"></iframe></div>
+  <div class="as-iphone" style="--s:.6"><iframe title="Viper Messenger (iPhone)" src="apps/messenger/index.html?form=iphone"></iframe></div>
+  <div class="as-iphone" style="--s:.6"><iframe title="Viper Browser (iPhone)" src="apps/browser/index.html?form=iphone"></iframe></div>
+</div>
+</body>
+</html>

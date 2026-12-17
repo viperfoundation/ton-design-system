@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viper Messenger</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{overflow-x:hidden;background:#0b0e0d;color:#e9efec;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+nav{display:flex;justify-content:center;align-items:center;gap:28px;padding:22px 40px;position:relative;font-size:16px;color:#c9d2ce}
+nav a:hover{color:#fff}
+.lang{position:absolute;right:max(40px,12%);border:1px solid #26302c;border-radius:22px;padding:6px 14px;font-weight:600;display:flex;gap:7px;align-items:center}
+.lang svg{width:15px;height:15px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;max-width:1240px;margin:0 auto;padding:50px 60px 70px;align-items:center}
+.eye{width:130px;height:130px;border-radius:50%;background:url(viper-eye.jpg) center/cover;border:4px solid #4fd88a;box-shadow:0 0 34px rgba(79,216,138,.45),0 0 0 8px rgba(79,216,138,.08)}
+h1{font-size:clamp(42px,6.2vw,82px);line-height:1.02;letter-spacing:-.03em;margin:30px 0 18px;font-weight:800}
+.lead{font-size:clamp(17px,2vw,25px);color:#aab5b0;line-height:1.45;max-width:620px}
+.ai{margin-top:18px;color:#aab5b0;font-size:clamp(14px,1.45vw,18px);max-width:620px}
+.ai b{color:#fff}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 28px;border-radius:40px;font-weight:700;font-size:clamp(15px,1.5vw,19px)}
+.btn.p{background:#6fd9a6;color:#08130e}
+.btn.s{border:1px solid #2a3430;background:#111614;color:#fff}
+.btn svg{width:18px;height:18px}
+.plat{margin-top:22px;color:#8c9792;font-size:14px}
+.phone{justify-self:center;width:300px;height:600px;border-radius:46px;background:#000;border:2px solid #2b2f2e;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 6px #0d0d0d;transform:perspective(1200px) rotateY(-14deg) rotateZ(2deg);padding:20px 16px;display:flex;flex-direction:column;gap:10px;font-size:12.5px;overflow:hidden}
+.st{display:flex;justify-content:space-between;color:#fff;font-weight:600;padding:2px 12px 6px}
+.ttl{text-align:center;font-weight:700;color:#fff;padding-bottom:6px}
+.me{align-self:flex-end;background:#5fc796;color:#04130b;border-radius:16px 16px 4px 16px;padding:8px 11px;max-width:88%}
+.ai2{align-self:flex-start;background:#1f2221;border-radius:16px 16px 16px 4px;padding:8px 11px;max-width:85%}
+.warn{color:#7b8682;font-size:9.5px;margin-top:-6px}
+.draft{border:1px solid #2b3330;border-radius:14px;padding:10px;background:#121615;display:flex;flex-direction:column;gap:7px}
+.draft .h{color:#6fd9a6;font-weight:600}
+.draft .sum{background:#1b2622;border-radius:9px;padding:7px 9px;font-size:11px;color:#cfd8d4}
+.draft .sum b{display:block;color:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.row span{border-radius:12px;padding:5px;text-align:center;background:#1f3a2e;color:#9fe3c0}
+.row span:first-child{background:#6fd9a6;color:#04130b}
+.row span:last-child{background:#2a2d2c;color:#bbb}
+.input{margin-top:auto;display:flex;gap:8px;align-items:center}
+.input div{flex:1;background:#1c1f1e;border-radius:18px;padding:8px 12px;color:#6c7672}
+.input i{width:28px;height:28px;border-radius:50%;background:#5fc796;display:block}
+section.f{max-width:1240px;margin:0 auto;padding:10px 60px 80px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.c{background:#111615;border:1px solid #1e2724;border-radius:18px;padding:22px}
+.c h3{font-size:18px;margin-bottom:6px}
+.c p{color:#9aa5a0;font-size:14.5px}
+footer{text-align:center;color:#6c7672;font-size:13px;padding:30px}
+@media(max-width:700px){
+ nav{gap:16px;font-size:14px;padding:16px;justify-content:flex-start;overflow:hidden}
+ nav .m{display:none}
+ .lang{right:16px;padding:4px 10px;font-size:13px}
+ .hero{grid-template-columns:minmax(0,1fr);padding:22px 22px 40px;gap:10px}
+ .eye{width:82px;height:82px}
+ h1{margin:20px 0 12px}
+ .phone{display:none}
+ .btn{padding:13px 20px}
+ section.f{grid-template-columns:1fr;padding:0 22px 40px}
+}
+</style></head><body>
+<nav><a class="m" href="#features">Features</a><a class="m" href="#features">TON Drop</a><a class="m" href="#features">On-device AI</a><a class="m" href="#features">Screens</a><a href="/blog/">Blog</a><span class="lang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>EN</span></nav>
+<div class="hero">
+ <div>
+  <div class="eye"></div>
+  <h1>Viper Messenger</h1>
+  <p class="lead">A private messenger built on TON. Messages go device to device whenever they can, everything is end-to-end encrypted, and your account is a key — no phone number, no email.</p>
+  <p class="ai"><b>On-device AI:</b> gpt-oss-20b runs locally on your Mac (24 GB) — answers from Viper's guides, nothing leaves the device. Smaller open models on iPhone and iPad.</p>
+  <div class="cta"><a class="btn p" href="#features"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download Viper</a><a class="btn s" href="/blog/"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 3.6 2.9 10.8c-1 .4-1 1.6 0 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.4 4.8 3.5c.6.4 1.4.1 1.6-.6l3.2-15.7c.2-.9-.6-1.6-1.7-1.4zM9.6 14l8.2-7.3-6.6 8.5-.3 3z"/></svg>Read the blog</a></div>
+  <p class="plat">iPhone · iPad · Mac</p>
+ </div>
+ <div class="phone" aria-hidden="true">
+  <div class="st"><span>9:41</span><span>● ● ●</span></div>
+  <div class="ttl">AI Chat</div>
+  <div class="me">Tell Alex the meeting moves to 3 pm. Put a summary of build 1.5.34 on top.</div>
+  <div class="ai2">Here is the draft. You send it: check it and tap Send.</div>
+  <div class="warn">AI can make mistakes. Check important details.</div>
+  <div class="draft"><div class="h">➤ Message draft</div><div>Alex</div><div class="sum"><b>Viper 1.5.34</b>• Markdown and tables in AI Chat<br>• Viper knowledge screen<br>• AI summary on top of a message</div><div>Alex, the meeting moves to 3 pm. See you then!</div><div class="row"><span>Send</span><span>Edit</span><span>Cancel</span></div></div>
+  <div class="input"><div>Message</div><i></i></div>
+ </div>
+</div>
+<section class="f" id="features">
+ <div class="c"><h3>Device to device</h3><p>Messages travel straight between phones over TON whenever they can. A relay only carries what it cannot read.</p></div>
+ <div class="c"><h3>TON Drop</h3><p>Send files to people nearby with no internet at all, over Bluetooth and Wi-Fi.</p></div>
+ <div class="c"><h3>Your account is a key</h3><p>No sign-up form, no phone number, no email. A key made on your device is your identity.</p></div>
+</section>
+<footer>vipermessenger.ton · served over TON</footer>
+<script src="../../../i18n.js"></script><script src="../i18n.js"></script><script>I18N.tr(document.documentElement)</script>
+</body></html>

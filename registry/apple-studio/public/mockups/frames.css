@@ -1,0 +1,16 @@
+/* Apple Studio frames: a macOS window and an iPhone body around any iframe.
+   Usage: <div class="as-mac" style="--w:1040px;--h:680px;--s:.6"><div class="as-mac-bar"><i></i><i></i><i></i><span>Title</span></div><iframe src="..."></iframe></div>
+          <div class="as-iphone" style="--s:.7"><iframe src="..."></iframe></div>
+   --w/--h: the screen size the page is drawn at; --s: scale on the page. */
+.as-mac,.as-iphone{position:relative;flex:none}
+.as-mac iframe,.as-iphone iframe{border:0;display:block;transform:scale(var(--s,1));transform-origin:0 0;background:#000}
+
+.as-mac{--w:1040px;--h:680px;--bar:28px;width:calc(var(--w)*var(--s,1));height:calc((var(--h) + var(--bar))*var(--s,1));border-radius:calc(12px*var(--s,1));overflow:hidden;background:#1e1e1e;box-shadow:0 0 0 .5px rgba(0,0,0,.9),inset 0 0 0 .5px rgba(255,255,255,.18),0 30px 80px rgba(0,0,0,.55)}
+.as-mac-bar{height:var(--bar);width:var(--w);display:flex;align-items:center;gap:8px;padding:0 9px;transform:scale(var(--s,1));transform-origin:0 0;font:600 13px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:#bdbdbd;box-sizing:border-box}
+.as-mac-bar i{width:12px;height:12px;border-radius:50%;background:#ff5f57}
+.as-mac-bar i:nth-child(2){background:#febc2e}.as-mac-bar i:nth-child(3){background:#28c840}
+.as-mac-bar span{margin-left:12px}
+.as-mac iframe{width:var(--w);height:var(--h);margin-top:calc(var(--bar)*(var(--s,1) - 1))}
+
+.as-iphone{--w:390px;--h:844px;--b:12px;width:calc((var(--w) + 2*var(--b))*var(--s,1));height:calc((var(--h) + 2*var(--b))*var(--s,1));border-radius:calc(64px*var(--s,1));background:#1b1b1d;box-shadow:inset 0 0 0 calc(2px*var(--s,1)) #3a3a3c,0 30px 70px rgba(0,0,0,.5)}
+.as-iphone iframe{position:absolute;left:calc(var(--b)*var(--s,1));top:calc(var(--b)*var(--s,1));width:var(--w);height:var(--h);border-radius:52px;overflow:hidden}

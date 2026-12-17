@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Viper Browser</title>
+<style>
+:root{--blue:#0a84ff;--bg:#000;--cell:#1c1c1e;--field:#1c1c1e;--sep:#38383a;--sec:#8e8e93;--ter:#48484a;--txt:#fff;--fs:17px;--top:54px;--bottom:34px}
+.form-mac{--blue:#3a8cf5;--bg:#1e1e1e;--cell:#323232;--field:#323232;--sep:#3d3d3d;--sec:#9a9a9a;--ter:#5a5a5a;--fs:13px;--top:0px;--bottom:0px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font:var(--fs)/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:var(--top)}
+/* address bar */
+#bar{display:flex;align-items:center;gap:8px;padding:8px 12px}
+.form-mac #bar{padding:6px 10px 7px;gap:8px;border-bottom:1px solid #0b0b0b}
+.field{flex:1;display:flex;align-items:center;gap:6px;height:38px;padding:0 10px;background:var(--field);border-radius:10px;min-width:0}
+.form-iphone .field{height:44px;border-radius:22px;padding:0 14px;background:#1c1c1e}
+.form-mac .field{height:27px;border-radius:7px;padding:0 8px;background:#333}
+#net{color:var(--sec);width:16px;height:16px;flex:none;cursor:pointer;display:grid;place-items:center}
+.form-mac #net{width:13px;height:13px}
+#addr{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--txt);font:inherit;font-size:var(--fs);caret-color:var(--blue);user-select:text}
+.form-iphone #addr{font-size:17px}
+#addr::placeholder{color:var(--sec)}
+#clear{color:var(--ter);display:none;width:18px;height:18px}
+.editing #clear.on{display:block}
+#cancel{display:none;color:var(--blue);font-size:var(--fs);padding:0 2px;white-space:nowrap}
+.form-mac #cancel{color:#fff;background:#2e2e2e;border-radius:6px;height:27px;padding:0 10px}
+.editing #cancel{display:block}
+#reload{color:var(--blue);width:26px;height:26px;display:grid;place-items:center}
+.form-mac #reload{color:#ddd;background:#2e2e2e;border-radius:6px;width:30px;height:27px}
+.editing #reload,.noUrl #reload{display:none}
+#prog{height:2px;position:relative;background:var(--sep);opacity:.7}
+.form-iphone #prog{height:.5px;opacity:1;background:#1c1c1e}
+#prog i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--blue);transition:width .35s ease,opacity .3s}
+#prog.load{height:2px;opacity:1;background:transparent}
+/* content */
+#content{flex:1;position:relative;overflow:hidden;background:var(--bg)}
+#views iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg);display:none}
+#views iframe.on{display:block}
+#start{position:absolute;inset:0;overflow-y:auto;background:var(--bg);display:none;padding:6px 20px 30px;scrollbar-width:none}
+.form-mac #start{padding:4px 17px 30px}
+#start.on{display:block}
+.sh{font-size:15px;font-weight:600;color:var(--sec);padding:18px 18px 8px}
+.form-mac .sh{font-size:10px;padding:12px 16px 6px;font-weight:600;color:#bdbdbd}
+.group{background:var(--cell);border-radius:26px;overflow:hidden}
+.form-mac .group{border-radius:9px}
+.row{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:11px 18px;position:relative}
+.form-mac .row{gap:11px;padding:6px 18px;min-height:38px}
+.row+.row:before{content:"";position:absolute;top:0;left:56px;right:18px;border-top:.5px solid var(--sep)}
+.form-mac .row+.row:before{left:40px;right:16px;border-top:1px solid #444}
+.row .ic{width:24px;height:24px;color:var(--blue);flex:none;display:grid;place-items:center}
+.form-mac .row .ic{width:16px;height:16px}
+.row .t{color:var(--blue);font-size:var(--fs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{color:var(--blue);opacity:.72;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.form-mac .row .s{font-size:9.5px}
+.row .tx{min-width:0;flex:1}
+.row .badge{color:var(--sec);font-size:12px;white-space:nowrap}
+.note{margin-top:30px;background:var(--cell);border-radius:26px;padding:14px 18px;color:var(--sec);font-size:13px;line-height:1.38}
+.form-mac .note{border-radius:9px;font-size:10px;padding:13px 17px;margin-top:22px}
+#veil{position:absolute;inset:0;display:none;place-items:center;pointer-events:none}
+#veil.on{display:grid}
+#veil div{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px;border-radius:16px;background:rgba(40,40,42,.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:var(--sec);font-size:15px}
+.form-mac #veil div{font-size:12px}
+.spin{width:22px;height:22px;border-radius:50%;border:2.5px solid #555;border-top-color:#ddd;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+/* toolbar */
+#tb{display:flex;align-items:center;justify-content:space-between;padding:8px 24px calc(8px + var(--bottom));border-top:.5px solid #222;background:var(--bg)}
+.form-mac #tb{padding:6px 20px 9px;border-top:1px solid #0b0b0b;background:#1e1e1e}
+#tb button{color:var(--blue);height:32px;min-width:32px;display:grid;place-items:center}
+#tb button:disabled{color:var(--ter);cursor:default}
+#tb svg{width:22px;height:22px}
+.form-mac #tb button{color:#cfcfcf;background:#2b2b2b;border-radius:6px;height:20px;min-width:28px}
+.form-mac #tb button:disabled{color:#5c5c5c;background:#252525}
+.form-mac #tb svg{width:13px;height:13px}
+.form-mac #menuBtn{min-width:52px!important;display:flex!important;gap:8px;padding:0 8px}
+#menuBtn .dn{display:none}
+.form-mac #menuBtn .dn{display:block;width:9px!important;height:9px!important}
+.cnt{font-size:13px;font-weight:600;width:24px;height:24px;border:2px solid currentColor;border-radius:6px;display:grid;place-items:center;line-height:1}
+.form-mac #tabsBtn{min-width:30px;height:26px!important;background:#2b2b2b!important}
+.form-mac .cnt{font-size:10px;width:19px;height:19px;border-width:1.6px;border-radius:5px;color:#e6e6e6}
+/* tab switcher */
+#tabs{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;padding-top:var(--top);z-index:20}
+.form-iphone #tabs{background:#000}
+#tabs.on{display:flex;animation:fadeIn .22s ease}
+@keyframes fadeIn{from{opacity:0;transform:scale(1.04)}}
+#tabsHd{display:flex;align-items:center;justify-content:space-between;padding:10px 18px 14px}
+#tabsHd h1{font-size:17px;font-weight:600}
+.form-mac #tabsHd{padding:10px 14px 18px 18px}
+.form-mac #tabsHd h1{font-size:17px;font-weight:600;color:#9a9a9a;order:-1}
+.glass{height:44px;min-width:44px;padding:0 14px;border-radius:22px;background:rgba(120,120,128,.24);display:grid;place-items:center;font-size:17px;font-weight:600}
+.glass svg{width:20px;height:20px}
+.form-mac .glass{height:28px;min-width:28px;border-radius:14px;padding:0 8px;font-size:13px;background:#2a2a2a;color:#9a9a9a}
+.form-mac .glass svg{width:14px;height:14px}
+.form-mac #tabsHd .rt{display:flex;gap:10px}
+#grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 16px 40px;align-content:start;scrollbar-width:none}
+.form-mac #grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding:0 14px 30px}
+.card{background:#1c1c1e;border-radius:12px;overflow:hidden;cursor:pointer;aspect-ratio:.66;display:flex;flex-direction:column;outline:3px solid transparent;outline-offset:-3px}
+.form-mac .card{aspect-ratio:1.45;background:#2a2a2a;border-radius:10px}
+.card.sel{outline-color:var(--blue)}
+.card .hd{display:flex;align-items:center;gap:4px;padding:6px 8px;font-size:12px;font-weight:500;background:#1c1c1e}
+.form-mac .card .hd{font-size:11px;padding:5px 6px 5px 8px;background:#2e2e2e}
+.card .hd span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .x{color:var(--blue);width:22px;height:22px;display:grid;place-items:center}
+.card .x svg{width:12px;height:12px;stroke-width:2.6}
+.form-mac .card .x{color:#ddd;background:#3a3a3a;border-radius:6px;width:30px;height:20px}
+.card .snap{flex:1;position:relative;overflow:hidden;background:#000}
+.form-mac .card .snap{background:#1e1e1e}
+.card .snap iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;background:#fff}
+.card .sp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--sec);font-size:11px}
+.card .sp svg{width:36px;height:36px;color:var(--blue)}
+/* popup menu */
+#menu{position:absolute;display:none;z-index:40;min-width:250px;background:rgba(44,44,46,.92);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-radius:14px;padding:6px 0;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.form-mac #menu{min-width:210px;border-radius:8px;padding:4px;background:rgba(40,40,40,.96);border:1px solid #4a4a4a}
+#menu.on{display:block;animation:pop .16s ease}
+@keyframes pop{from{opacity:0;transform:scale(.92)}}
+#menu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px;font-size:17px;text-align:left}
+.form-mac #menu button{padding:4px 9px;font-size:13px;border-radius:5px;flex-direction:row-reverse;justify-content:flex-end}
+#menu button:hover{background:rgba(255,255,255,.08)}
+.form-mac #menu button:hover{background:var(--blue)}
+#menu button svg{width:20px;height:20px}
+.form-mac #menu button svg{width:14px;height:14px}
+#menu hr{border:0;border-top:.5px solid #48484a;margin:4px 0}
+/* sheets */
+#scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;z-index:30}
+#scrim.on{display:block}
+.sheet{position:absolute;z-index:31;display:none;flex-direction:column;background:#1c1c1e;overflow:hidden}
+.form-iphone .sheet{left:8px;right:8px;top:62px;bottom:8px;border-radius:36px;background:#000}
+.form-mac .sheet{left:50%;top:50%;width:500px;max-height:calc(100% - 60px);height:600px;transform:translate(-50%,-50%);border-radius:14px;background:#262626;border:1px solid #3a3a3a;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.sheet.on{display:flex;animation:up .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(100%)}}
+.form-mac .sheet.on{animation:pop .2s ease}
+.sheet .hd{display:flex;align-items:center;justify-content:center;position:relative;padding:12px 14px;min-height:60px}
+.form-mac .sheet .hd{min-height:44px;padding:8px 12px}
+.sheet .hd b{font-size:17px}
+.form-mac .sheet .hd b{font-size:13px}
+.sheet .hd .glass{position:absolute;right:12px}
+.sheet .body{flex:1;overflow-y:auto;padding:4px 16px 30px;scrollbar-width:none}
+.form-mac .sheet .body{padding:4px 16px 20px}
+.sheet .group{background:#1c1c1e}
+.form-iphone .sheet .group{background:#1c1c1e}
+.form-mac .sheet .group{background:#363636}
+.para{padding:12px 18px;font-size:15px;line-height:1.35;position:relative}
+.form-mac .para{font-size:11px;padding:7px 16px}
+.para+.para:before{content:"";position:absolute;top:0;left:18px;right:0;border-top:.5px solid var(--sep)}
+.para a{color:var(--blue);text-decoration:none}
+.hero{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px}
+.hero img{width:72px;height:72px;border-radius:16px}
+.form-mac .hero img{width:60px;height:60px;border-radius:13px}
+.hero b{font-size:22px}
+.form-mac .hero b{font-size:15px}
+.hero small{color:var(--sec);font-size:13px}
+.form-mac .hero small{font-size:9.5px}
+.foot{color:var(--sec);font-size:12px;padding:8px 18px}
+.form-mac .foot{font-size:9.5px}
+.seg{display:flex;background:rgba(120,120,128,.24);border-radius:9px;padding:2px;width:240px}
+.form-mac .seg{width:200px;border-radius:7px}
+.seg button{flex:1;padding:5px;font-size:13px;border-radius:7px;font-weight:500}
+.form-mac .seg button{padding:2px;font-size:11px;border-radius:5px}
+.seg button.on{background:#636366}
+.empty{color:var(--sec);padding:12px 18px}
+.danger{color:#ff453a!important}
+/* dialog */
+#dlg{position:absolute;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.4);padding:0 8px calc(8px + var(--bottom))}
+.form-mac #dlg{align-items:center}
+#dlg.on{display:flex}
+#dlg .box{width:100%;max-width:380px;background:rgba(44,44,46,.96);backdrop-filter:blur(30px);border-radius:28px;padding:18px 16px 12px;text-align:center;animation:up .25s ease}
+.form-mac #dlg .box{width:270px;border-radius:12px;padding:16px;animation:pop .18s ease}
+#dlg h3{font-size:13px;color:var(--sec);font-weight:600}
+.form-mac #dlg h3{font-size:13px;color:#fff}
+#dlg p{font-size:13px;color:var(--sec);margin:4px 0 14px;word-break:break-all}
+.form-mac #dlg p{font-size:11px}
+#dlg .btns{display:flex;flex-direction:column;gap:8px}
+#dlg .btns button{background:rgba(120,120,128,.24);border-radius:24px;padding:13px;font-size:17px;color:var(--blue)}
+.form-mac #dlg .btns button{border-radius:6px;padding:4px;font-size:13px;color:#fff}
+.form-mac #dlg .btns button:first-child{background:var(--blue)}
+/* privacy popover */
+#pop{position:absolute;z-index:45;display:none;width:300px;background:rgba(44,44,46,.96);backdrop-filter:blur(30px);border-radius:16px;padding:14px 16px;box-shadow:0 10px 40px rgba(0,0,0,.5);font-size:13px;line-height:1.4}
+.form-mac #pop{width:270px;border-radius:10px;font-size:11px;border:1px solid #4a4a4a}
+#pop.on{display:block;animation:pop .16s ease}
+#pop b{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:8px}
+.form-mac #pop b{font-size:13px}
+#pop b i{width:8px;height:8px;border-radius:50%;background:#30d158;box-shadow:0 0 8px #30d158}
+#pop.wait b i{background:#ff9f0a;box-shadow:0 0 8px #ff9f0a}
+#pop ul{list-style:none;color:#c7c7cc}
+#pop li{padding:3px 0 3px 18px;position:relative}
+#pop li:before{content:"";position:absolute;left:2px;top:9px;width:7px;height:4px;border-left:1.6px solid #30d158;border-bottom:1.6px solid #30d158;transform:rotate(-45deg)}
+.form-mac #pop li:before{top:7px}
+#toast{position:absolute;left:50%;bottom:calc(70px + var(--bottom));transform:translateX(-50%);background:rgba(60,60,62,.95);padding:9px 16px;border-radius:18px;font-size:13px;display:none;z-index:60;white-space:nowrap}
+.form-mac #toast{bottom:50px;font-size:11px}
+#toast.on{display:block;animation:pop .2s ease}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9M12 3C9.4 5.6 8.2 8.6 8.2 12s1.2 6.4 3.8 9M4.6 7.3h14.8M4.6 16.7h14.8"/></symbol>
+<symbol id="i-antenna" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.6"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.3 5.3a9.5 9.5 0 0 0 0 13.4M18.7 5.3a9.5 9.5 0 0 1 0 13.4"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V2.8M7.8 6.8 12 2.6l4.2 4.2M8.5 10H6.2a1.7 1.7 0 0 0-1.7 1.7v8.1c0 .9.8 1.7 1.7 1.7h11.6c.9 0 1.7-.8 1.7-1.7v-8.1c0-.9-.8-1.7-1.7-1.7h-2.3"/></symbol>
+<symbol id="i-ell" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="7.8" cy="12" r=".6" fill="currentColor"/><circle cx="12" cy="12" r=".6" fill="currentColor"/><circle cx="16.2" cy="12" r=".6" fill="currentColor"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+<symbol id="i-reload" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 3.5v4.6h-4.6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-xc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="#1c1c1e" stroke-width="2"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke-width="1" d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.1l-5.9 3.2 1.3-6.5-4.9-4.5 6.6-.8z"/></symbol>
+<symbol id="i-starO" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.1l-5.9 3.2 1.3-6.5-4.9-4.5 6.6-.8z"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.6 3 5v13.5c4-.4 7 0 9 1.5 2-1.5 5-1.9 9-1.5V5c-4-.4-7 0-9 1.5zM12 6.5V20"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l-3.5 2.5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="i-tabs" viewBox="0 0 24 24"><rect x="7.5" y="7.5" width="13" height="13" rx="2.5"/><path d="M16.5 5.2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9.5a2 2 0 0 0 2 2h.2"/><path fill="currentColor" stroke-width=".8" d="M14 10.2l1.1 2.3 2.5.3-1.9 1.7.5 2.5-2.2-1.2-2.2 1.2.5-2.5-1.9-1.7 2.5-.3z"/></symbol>
+<symbol id="i-newtab" viewBox="0 0 24 24"><rect x="7.5" y="7.5" width="13" height="13" rx="2.5"/><path d="M16.5 5.2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9.5a2 2 0 0 0 2 2h.2M14 11v6M11 14h6"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.6v.2"/></symbol>
+<symbol id="i-starX" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.1l-5.9 3.2 1.3-6.5-4.9-4.5 6.6-.8zM3 3l18 18"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+</defs>
+</svg>
+<div id="app">
+  <header id="bar">
+    <div class="field">
+      <span id="net" title="Connection"><svg width="100%" height="100%"><use href="#i-antenna"/></svg></span>
+      <input id="addr" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Enter a site name, e.g. name.ton">
+      <button id="clear" aria-label="Clear"><svg width="18" height="18"><use href="#i-xc"/></svg></button>
+    </div>
+    <button id="cancel">Cancel</button>
+    <button id="reload" aria-label="Reload"><svg width="17" height="17"><use href="#i-reload"/></svg></button>
+  </header>
+  <div id="prog"><i></i></div>
+  <main id="content">
+    <div id="views"></div>
+    <div id="start"></div>
+    <div id="veil"><div><span class="spin"></span><span id="status">Connecting to TON…</span></div></div>
+  </main>
+  <footer id="tb">
+    <button id="back" aria-label="Back"><svg><use href="#i-left"/></svg></button>
+    <button id="fwd" aria-label="Forward"><svg><use href="#i-right"/></svg></button>
+    <button id="share" aria-label="Share"><svg><use href="#i-share"/></svg></button>
+    <button id="menuBtn" aria-label="Menu"><svg><use href="#i-ell"/></svg><svg class="dn"><use href="#i-down"/></svg></button>
+    <button id="tabsBtn" aria-label="Tabs"><span class="cnt" id="cnt">1</span></button>
+  </footer>
+  <section id="tabs">
+    <div id="tabsHd"><button class="glass" id="tNew" aria-label="New Tab"><svg><use href="#i-plus"/></svg></button><h1 id="tTitle">1 Tab</h1><button class="glass" id="tDone">Done</button></div>
+    <div id="grid"></div>
+  </section>
+  <div id="menu"></div>
+  <div id="scrim"></div>
+  <section class="sheet" id="about">
+    <div class="hd"><b>About</b><button class="glass" data-close>Done</button></div>
+    <div class="body">
+      <div class="group hero"><img src="icon.jpg" alt=""><b>Viper Browser</b><small>Version 1.0 (3)</small></div>
+      <div class="sh">TON Sites</div>
+      <div class="group"><div class="para" id="abTon">Viper Browser opens TON Sites: websites with names like vipermessenger.ton that live on The Open Network instead of a single web host. The app finds each site through TON DNS and loads it over TON's encrypted peer-to-peer transport, right on your <span class="dev">iPhone</span>.</div><div class="para" id="abWeb">Ordinary web addresses are never loaded here; they open in your web browser after you confirm.</div></div>
+      <div class="sh">Privacy</div>
+      <div class="group"><div class="para">Viper Browser has no accounts, no analytics and no ads. Cookies and site data last only until the app closes. Your tabs, bookmarks and history stay on this <span class="dev">iPhone</span>, and you can clear history at any time.</div><div class="para"><a href="#" id="ppLink">Privacy Policy</a></div></div>
+      <div class="group" style="margin-top:26px"><button class="row" id="licBtn"><span class="tx" style="color:var(--txt)">Open-Source Licences</span><span class="ic" style="color:var(--sec)"><svg width="14" height="14"><use href="#i-chev"/></svg></span></button></div>
+      <div class="foot">© Viper Foundation</div>
+    </div>
+  </section>
+  <section class="sheet" id="lib">
+    <div class="hd"><div class="seg"><button class="on" data-p="0">Bookmarks</button><button data-p="1">History</button></div><button class="glass" data-close>Done</button></div>
+    <div class="body"><div class="group" id="libList" style="margin-top:8px"></div><div id="libFoot" style="text-align:center;margin-top:18px"></div></div>
+  </section>
+  <div id="pop"><b><i></i><span id="popT">Connected to TON</span></b><ul><li>Loaded straight from the TON network, no central server</li><li>No accounts, no analytics, no ads</li><li>Cookies and site data last only until the app closes</li><li>Ordinary web addresses are never loaded here</li></ul></div>
+  <div id="dlg"><div class="box"><h3 id="dT"></h3><p id="dM"></p><div class="btns" id="dB"></div></div></div>
+  <div id="toast"></div>
+</div>
+<script src="../../i18n.js"></script>
+<script src="i18n.js"></script>
+<script>
+'use strict';
+const T = I18N.t; // not t: in this file t is a tab
+I18N.tr(document.body);
+const Q = new URLSearchParams(location.search);
+const FORM = Q.get('form') === 'mac' ? 'mac' : 'iphone';
+document.body.className = 'form-' + FORM;
+document.querySelectorAll('.dev').forEach(e => e.textContent = FORM === 'mac' ? 'Mac' : 'iPhone');
+const $ = id => document.getElementById(id);
+const icon = (n, w) => `<svg width="${w||'100%'}" height="${w||'100%'}"><use href="#i-${n}"/></svg>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---- TonURL (port of App/TonURL.swift) ----
+const isTonHost = h => /\.(ton|adnl|bag)$/i.test(h);
+function parse(u) { try { return new URL(u); } catch { return null; } }
+function isTon(u) { const p = parse(u); return !!p && p.protocol === 'http:' && isTonHost(p.hostname); }
+function fromInput(input) {
+  let s = input.trim();
+  if (!s || /\s/.test(s)) return null;
+  const r = s.indexOf('://');
+  if (r >= 0) {
+    const scheme = s.slice(0, r).toLowerCase(), rest = s.slice(r + 3);
+    const h = (parse(s) || {}).hostname || '';
+    if (scheme === 'tonsite') s = rest;
+    else if ((scheme === 'http' || scheme === 'https') && isTonHost(h)) s = rest;
+    else return s;
+  }
+  if (!s) return null;
+  let he = s.search(/[/?#]/); if (he < 0) he = s.length;
+  if (!s.slice(0, he).includes('.')) s = s.slice(0, he) + '.ton' + s.slice(he);
+  const p = parse('http://' + s);
+  return p ? p.href : null;
+}
+function display(u) {
+  const p = parse(u); if (!p || !isTon(u)) return u;
+  return p.hostname.toLowerCase() + (p.pathname !== '/' ? p.pathname : '') + p.search + p.hash;
+}
+const share = u => isTon(u) ? 'tonsite://' + display(u) : u;
+
+// Local demo pages stand in for the TON network: nothing leaves this page.
+const SITES = {
+  'vipermessenger.ton/': 'pages/vipermessenger.html',
+  'vipermessenger.ton/blog/': 'pages/blog.html',
+  'utils.ton/': 'pages/utils.html',
+  'news.ton/': 'pages/news.html',
+};
+function fileFor(u) {
+  const p = parse(u); const key = p.hostname.toLowerCase() + p.pathname;
+  const f = SITES[key] || SITES[key + '/'] || 'pages/notfound.html?host=' + encodeURIComponent(display(u));
+  return f + (I18N.q ? (f.includes('?') ? I18N.q : '?' + I18N.q.slice(1)) : '') + p.hash;
+}
+
+// ---- state (mirrors Browser.swift) ----
+const favourites = [
+  { url: 'http://vipermessenger.ton/', title: 'Viper Messenger' },
+  { url: 'http://utils.ton/', title: 'TonUtils' },
+];
+const S = { tabs: [], sel: null, bookmarks: [], history: [], ready: false, editing: false };
+const ago = m => Date.now() - m * 60000;
+S.history = [
+  { url: 'http://vipermessenger.ton/blog/', title: T('Viper Blog'), date: ago(42) },
+  { url: 'http://utils.ton/', title: 'utils.ton', date: ago(55) },
+];
+let nextId = 1;
+const cur = () => S.tabs.find(t => t.id === S.sel) || S.tabs[0];
+
+function makeTab(url) {
+  const f = document.createElement('iframe');
+  f.setAttribute('title', 'page');
+  $('views').appendChild(f);
+  const t = { id: nextId++, url: null, title: '', stack: [], idx: -1, loading: false, frame: f, pending: null };
+  f.addEventListener('load', () => onLoaded(t));
+  if (url) { t.url = url; t.title = display(url); t.pending = url; }
+  return t;
+}
+function newTab(url, select = true) {
+  const t = makeTab(url || null);
+  const i = S.tabs.findIndex(x => x.id === S.sel);
+  S.tabs.splice(i < 0 ? S.tabs.length : i + 1, 0, t);
+  if (select) selectTab(t); else render();
+  return t;
+}
+function selectTab(t) { S.sel = t.id; loadPending(t); render(); }
+function closeTab(t) {
+  const i = S.tabs.indexOf(t); if (i < 0) return;
+  S.tabs.splice(i, 1); t.frame.remove();
+  if (!S.tabs.length) S.tabs.push(makeTab(null));
+  if (S.sel === t.id) selectTab(S.tabs[Math.min(i, S.tabs.length - 1)]); else render();
+}
+function loadPending(t) { if (t.pending && S.ready) { const p = t.pending; t.pending = null; nav(t, p, true); } }
+
+function open(input, tab) {
+  const u = fromInput(input); if (!u) return;
+  if (!isTon(u)) { confirmClearnet(u); return; }
+  const t = tab || cur() || newTab();
+  if (!S.ready) { t.url = u; t.title = display(u); t.pending = u; render(); return; }
+  nav(t, u, true);
+}
+function nav(t, u, push) {
+  if (push) { t.stack = t.stack.slice(0, t.idx + 1); t.stack.push(u); t.idx = t.stack.length - 1; }
+  t.url = u; t.title = display(u); t.loading = true; t.progress = .08;
+  render();
+  setTimeout(() => { if (t.loading) { t.progress = .55; render(); } }, 60);
+  // a short, TON-like delay before the page arrives
+  setTimeout(() => { t.frame.src = fileFor(u); }, 260 + Math.random() * 360);
+}
+function onLoaded(t) {
+  if (!t.frame.getAttribute('src')) return;
+  t.loading = false; t.progress = 1;
+  let doc = null; try { doc = t.frame.contentDocument; } catch {}
+  if (doc) {
+    if (doc.title) t.title = doc.title; else t.title = display(t.url);
+    // Links inside a TON page go through the browser, like decidePolicyFor in Browser.swift.
+    doc.addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+      const h = a.getAttribute('href'); if (h.startsWith('#')) return;
+      e.preventDefault();
+      const abs = h.includes('://') ? h : new URL(h, t.url).href;
+      if (a.target === '_blank') { const u = fromInput(abs); if (u && isTon(u)) newTab(u); else confirmClearnet(abs); }
+      else open(abs, t);
+    });
+    doc.addEventListener('pointerdown', () => { closePops(); if (S.editing) $('addr').blur(); });
+  }
+  if (t.url && !doc?.querySelector('meta[name=vb-error]')) visited(t.url, t.title);
+  render();
+}
+function visited(u, title) {
+  if (S.history[0] && S.history[0].url === u) { S.history[0].title = title; S.history[0].date = Date.now(); }
+  else S.history.unshift({ url: u, title, date: Date.now() });
+}
+const isBm = u => S.bookmarks.some(b => b.url === u);
+function toggleBm(t) {
+  if (!t.url) return;
+  if (isBm(t.url)) { S.bookmarks = S.bookmarks.filter(b => b.url !== t.url); toast(T('Bookmark removed')); }
+  else { S.bookmarks.unshift({ url: t.url, title: t.title }); toast(T('Bookmark added')); }
+  render();
+}
+
+// ---- render ----
+function siteRow(s, ic, extra = '') {
+  return `<button class="row" data-url="${esc(s.url)}"><span class="ic">${icon(ic)}</span><span class="tx"><div class="t">${esc(s.title)}</div><div class="s">${esc(display(s.url))}</div></span>${extra}</button>`;
+}
+function renderStart() {
+  let h = `<div class="sh">${T('Favourites')}</div><div class="group">${favourites.map(s => siteRow(s, 'star')).join('')}</div>`;
+  if (S.bookmarks.length) h += `<div class="sh">${T('Bookmarks')}</div><div class="group">${S.bookmarks.map(s => siteRow(s, 'book')).join('')}</div>`;
+  if (S.history.length) h += `<div class="sh">${T('Recently Visited')}</div><div class="group">${S.history.slice(0, 8).map(s => siteRow(s, 'clock')).join('')}</div>`;
+  h += `<div class="note">${T('Type a TON Site name such as vipermessenger.ton. Pages load straight from the TON network, with no central server in between.')}</div>`;
+  $('start').innerHTML = h;
+}
+function render() {
+  const t = cur();
+  document.getElementById('app').classList.toggle('editing', S.editing);
+  document.getElementById('app').classList.toggle('noUrl', !t || !t.url);
+  if (!S.editing) $('addr').value = t && t.url ? display(t.url) : '';
+  $('clear').classList.toggle('on', !!$('addr').value);
+  $('reload').innerHTML = icon(t && t.loading ? 'x' : 'reload', FORM === 'mac' ? 14 : 18);
+  $('reload').setAttribute('aria-label', t && t.loading ? T('Stop') : T('Reload'));
+  $('net').innerHTML = icon(S.ready ? 'globe' : 'antenna');
+  const showStart = !t || !t.url || S.editing;
+  $('start').classList.toggle('on', showStart);
+  if (showStart) renderStart();
+  S.tabs.forEach(x => x.frame.classList.toggle('on', x === t && !showStart));
+  $('veil').classList.toggle('on', !S.ready && !!(t && t.url) && !S.editing);
+  const pr = $('prog'), bar = pr.firstElementChild;
+  if (t && t.loading) { pr.classList.add('load'); bar.style.opacity = 1; bar.style.width = (t.progress * 100) + '%'; }
+  else if (pr.classList.contains('load')) { bar.style.width = '100%'; setTimeout(() => { if (!cur()?.loading) { pr.classList.remove('load'); bar.style.opacity = 0; bar.style.width = 0; } }, 300); }
+  $('back').disabled = !(t && t.idx > 0);
+  $('fwd').disabled = !(t && t.idx < t.stack.length - 1);
+  $('share').disabled = !(t && t.url);
+  const n = S.tabs.length;
+  $('cnt').textContent = n < 100 ? n : '∞';
+  $('tabsBtn').setAttribute('aria-label', T('Tabs, {n} open').replace('{n}', n));
+  if ($('tabs').classList.contains('on')) renderTabs();
+  if ($('lib').classList.contains('on')) renderLib();
+}
+
+// ---- tab switcher ----
+function renderTabs() {
+  const n = S.tabs.length;
+  $('tTitle').textContent = I18N.p({ one: T('{n} Tab'), few: T('{n} Tabs (few)'), many: T('{n} Tabs (many)'), other: T('{n} Tabs') }, n) // few/many: ru, uk;
+  const g = $('grid'); g.innerHTML = '';
+  S.tabs.forEach(t => {
+    const c = document.createElement('div');
+    c.className = 'card' + (t.id === S.sel ? ' sel' : '');
+    const name = t.title || (t.url ? display(t.url) : T('Start Page'));
+    c.innerHTML = `<div class="hd"><span>${esc(t.url ? name : T('Start Page'))}</span><button class="x" aria-label="${esc(T('Close') + ' ' + name)}">${icon('x')}</button></div><div class="snap"></div>`;
+    const snap = c.lastElementChild;
+    if (t.url && t.frame.getAttribute('src')) {
+      const f = document.createElement('iframe');
+      f.tabIndex = -1; f.src = t.frame.getAttribute('src');
+      snap.appendChild(f);
+      requestAnimationFrame(() => {
+        const w = FORM === 'mac' ? 1000 : 390, k = snap.clientWidth / w;
+        f.style.width = w + 'px'; f.style.height = (snap.clientHeight / k) + 'px'; f.style.transform = `scale(${k})`;
+      });
+    } else {
+      snap.innerHTML = `<div class="sp">${icon(t.url ? 'globe' : 'tabs', 36)}<span>${t.url ? esc(display(t.url)) : T('Start Page')}</span></div>`;
+    }
+    c.querySelector('.x').onclick = e => { e.stopPropagation(); closeTab(t); };
+    c.onclick = () => { selectTab(t); hideTabs(); };
+    g.appendChild(c);
+  });
+}
+function showTabs() { closePops(); $('tabs').classList.add('on'); renderTabs(); }
+function hideTabs() { $('tabs').classList.remove('on'); $('grid').innerHTML = ''; }
+
+// ---- menus, sheets, dialogs ----
+function menu() {
+  const t = cur();
+  const items = [[T('New Tab'), 'newtab', () => newTab()]];
+  if (t && t.url) items.push(isBm(t.url) ? [T('Remove Bookmark'), 'starX', () => toggleBm(t)] : [T('Add Bookmark'), 'starO', () => toggleBm(t)]);
+  items.push([T('Bookmarks & History'), 'book', () => sheet('lib')], [T('About Viper Browser'), 'info', () => sheet('about')]);
+  const m = $('menu');
+  m.innerHTML = items.map((it, i) => `<button data-i="${i}"><span>${it[0]}</span>${icon(it[1])}</button>`).join('');
+  m.querySelectorAll('button').forEach(b => b.onclick = () => { closePops(); items[+b.dataset.i][2](); });
+  m.classList.add('on');
+  const r = $('menuBtn').getBoundingClientRect(), A = $('app').getBoundingClientRect();
+  const w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(A.width - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+  m.style.top = (r.top - h - 8) + 'px';
+}
+function closePops() { $('menu').classList.remove('on'); $('pop').classList.remove('on'); }
+let libPage = 0;
+function renderLib() {
+  const L = $('libList'), F = $('libFoot');
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', +b.dataset.p === libPage));
+  if (libPage === 0) {
+    L.innerHTML = S.bookmarks.length ? S.bookmarks.map(s => siteRow(s, 'book')).join('') : `<div class="empty">${T('No bookmarks yet. Use the menu on any page to add one.')}</div>`;
+    F.innerHTML = '';
+  } else {
+    L.innerHTML = S.history.length ? S.history.map(s => siteRow(s, 'clock', `<span class="badge">${rel(s.date)}</span>`)).join('') : `<div class="empty">${T('No history.')}</div>`;
+    F.innerHTML = S.history.length ? `<button class="glass danger" id="clrH">${T('Clear History')}</button>` : '';
+    if ($('clrH')) $('clrH').onclick = () => dialog(T('Clear all history?'), '', [[T('Clear History'), () => { S.history = []; render(); }, true]]);
+  }
+}
+const RTF = new Intl.RelativeTimeFormat(I18N.locale, { style: 'short' });
+function rel(d) { const m = Math.round((Date.now() - d) / 60000); return m < 1 ? T('now') : m < 60 ? RTF.format(-m, 'minute') : RTF.format(-Math.round(m / 60), 'hour'); }
+function sheet(id) { closePops(); $('scrim').classList.add('on'); $(id).classList.add('on'); if (id === 'lib') renderLib(); }
+function closeSheets() { $('scrim').classList.remove('on'); document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on')); }
+function dialog(title, msg, buttons) {
+  $('dT').textContent = title; $('dM').textContent = msg; $('dM').style.display = msg ? '' : 'none';
+  const B = $('dB'); B.innerHTML = '';
+  [...buttons, [T('Cancel'), () => {}]].forEach(([label, fn, danger]) => {
+    const b = document.createElement('button'); b.textContent = label; if (danger) b.className = 'danger';
+    b.onclick = () => { $('dlg').classList.remove('on'); fn(); }; B.appendChild(b);
+  });
+  $('dlg').classList.add('on');
+}
+function confirmClearnet(u) {
+  dialog(T('Open outside TON?'), u, [[T('Open in Web Browser'), () => toast(T('Ordinary web addresses never load inside Viper Browser'))]]);
+}
+let tt;
+function toast(s) { const T = $('toast'); T.textContent = s; T.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => T.classList.remove('on'), 1800); }
+
+// ---- events ----
+const addr = $('addr');
+addr.addEventListener('focus', () => { S.editing = true; closePops(); render(); setTimeout(() => addr.select(), 0); });
+addr.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== addr && S.editing) { S.editing = false; render(); } }, 120));
+addr.addEventListener('input', () => $('clear').classList.toggle('on', !!addr.value));
+addr.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { const v = addr.value; S.editing = false; addr.blur(); open(v); render(); }
+  if (e.key === 'Escape') { S.editing = false; addr.blur(); render(); }
+});
+$('clear').addEventListener('pointerdown', e => { e.preventDefault(); addr.value = ''; $('clear').classList.remove('on'); });
+$('cancel').addEventListener('pointerdown', e => { e.preventDefault(); S.editing = false; addr.blur(); render(); });
+$('reload').onclick = () => { const t = cur(); if (!t || !t.url) return; if (t.loading) { t.loading = false; render(); } else nav(t, t.url, false); };
+$('start').addEventListener('pointerdown', e => { if (e.target.closest('.row')) e.preventDefault(); });
+$('start').addEventListener('click', e => { const r = e.target.closest('.row'); if (r) { S.editing = false; addr.blur(); open(r.dataset.url); render(); } });
+$('libList').addEventListener('click', e => { const r = e.target.closest('.row'); if (r) { closeSheets(); open(r.dataset.url); } });
+$('back').onclick = () => { const t = cur(); if (t.idx > 0) { t.idx--; nav(t, t.stack[t.idx], false); } };
+$('fwd').onclick = () => { const t = cur(); if (t.idx < t.stack.length - 1) { t.idx++; nav(t, t.stack[t.idx], false); } };
+$('share').onclick = () => { const t = cur(); if (!t.url) return; const s = share(t.url); try { navigator.clipboard.writeText(s).catch(() => {}); } catch {} toast(T('Link copied: ') + s); };
+$('menuBtn').onclick = e => { e.stopPropagation(); $('menu').classList.contains('on') ? closePops() : menu(); };
+$('tabsBtn').onclick = showTabs;
+let lp; // long press on the tab button = the context menu in the app
+$('tabsBtn').addEventListener('contextmenu', e => { e.preventDefault(); tabCtx(); });
+$('tabsBtn').addEventListener('pointerdown', () => { lp = setTimeout(tabCtx, 550); });
+['pointerup', 'pointerleave'].forEach(ev => $('tabsBtn').addEventListener(ev, () => clearTimeout(lp)));
+function tabCtx() {
+  const m = $('menu'), t = cur();
+  m.innerHTML = `<button data-a="n"><span>${T('New Tab')}</span>${icon('plus')}</button><button data-a="c" class="danger"><span>${T('Close This Tab')}</span>${icon('x')}</button>`;
+  m.querySelector('[data-a=n]').onclick = () => { closePops(); newTab(); };
+  m.querySelector('[data-a=c]').onclick = () => { closePops(); closeTab(t); };
+  m.classList.add('on');
+  const r = $('tabsBtn').getBoundingClientRect();
+  m.style.left = Math.max(8, r.right - m.offsetWidth) + 'px'; m.style.top = (r.top - m.offsetHeight - 8) + 'px';
+  $('tabsBtn').onclick = () => { $('tabsBtn').onclick = showTabs; };
+}
+$('tNew').onclick = () => { newTab(); hideTabs(); setTimeout(() => addr.focus(), 50); };
+$('tDone').onclick = hideTabs;
+$('net').onclick = e => {
+  e.stopPropagation(); const p = $('pop');
+  if (p.classList.contains('on')) return closePops();
+  closePops(); p.classList.toggle('wait', !S.ready); $('popT').textContent = T(S.ready ? 'Connected to TON' : 'Connecting to TON…');
+  const r = $('net').getBoundingClientRect(); p.style.left = Math.max(8, r.left - 10) + 'px'; p.style.top = (r.bottom + 12) + 'px';
+  p.classList.add('on');
+};
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#menu,#menuBtn,#pop,#net,#tabsBtn')) closePops(); });
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheets);
+$('scrim').onclick = closeSheets;
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { libPage = +b.dataset.p; renderLib(); });
+$('ppLink').onclick = e => { e.preventDefault(); confirmClearnet('https://viperfoundation.io/browser/privacy/'); };
+$('licBtn').onclick = () => toast(T('Licences: TonUtils (Apache 2.0) and others'));
+
+// Optional control from the host page: {type:'browser-open', url}
+window.addEventListener('message', e => { const d = e.data || {}; if (d.type === 'browser-open' && d.url) open(d.url); });
+
+// ---- boot: like the app, start on vipermessenger.ton and connect to TON first ----
+S.tabs = [makeTab(fromInput(Q.get('url') || 'vipermessenger.ton'))];
+S.sel = S.tabs[0].id;
+render();
+setTimeout(() => { S.ready = true; $('status').textContent = T('Connected to TON'); S.tabs.forEach(loadPending); render(); }, +(Q.get('connect') || 1300));
+</script>
+</body>
+</html>

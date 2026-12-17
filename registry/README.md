@@ -1,13 +1,8 @@
-# Registry of Patterns and Tools
+# Registry
+
+Demos built on TDS. Copy one with the CLI (see [Quick start](https://github.com/viperfoundation/ton-design-system/wiki/Quick-start)) or clone the repo.
 
 ## Contain
 
-This registry includes a collection of useful patterns.
-
-## Patterns
-
-- [React](https://github.com/systemdesigndao/ton-design-system/blob/master/registry/patterns-react/README.md#contain)
-
-## Prototyping
-
-- [iOS Web shadcn](https://github.com/systemdesigndao/ton-design-system/blob/master/registry/ios-web-shadcn/README.md#contain)
+- [Patterns React](./patterns-react/README.md#contain): TDS foundations and patterns in React
+- [Apple Studio](./apple-studio/README.md#contain): iOS-style prototypes on the web, plus macOS and iPhone mockups of Viper Messenger and Viper Browser

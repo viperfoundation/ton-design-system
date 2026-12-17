@@ -2,75 +2,59 @@
 
 # TON Design System
 
-<https://ton.org/en/brand-assets>
+Design tokens, a Tailwind CSS v4 theme and ready-made demos for apps on TON.
+The npm package is [`@designervoid/ton-design-system`](https://www.npmjs.com/package/@designervoid/ton-design-system) (6.0.3): the theme object (`lib/index.js`, types in `lib/index.d.ts`), the Tailwind v4 CSS (`package/index.css`) and a `cli` that copies demos from `registry/`.
 
 ## TDS Wiki
 
-[Home](https://github.com/systemdesigndao/ton-design-system/wiki)  
-[Quick start](https://github.com/systemdesigndao/ton-design-system/wiki/Quick-start)  
-[dotlottie](https://github.com/systemdesigndao/ton-design-system/wiki/dotlottie)  
-[yanot-charts](https://github.com/systemdesigndao/ton-design-system/wiki/yanot-charts)  
-[ton-connect](https://github.com/systemdesigndao/ton-design-system/wiki/TON-Connect)
+[Home](https://github.com/viperfoundation/ton-design-system/wiki)  
+[Quick start](https://github.com/viperfoundation/ton-design-system/wiki/Quick-start)  
+[dotlottie](https://github.com/viperfoundation/ton-design-system/wiki/dotlottie)  
+[yanot-charts](https://github.com/viperfoundation/ton-design-system/wiki/yanot-charts)  
+[ton-connect](https://github.com/viperfoundation/ton-design-system/wiki/TON-Connect)
 
-## TDS Highlights
+## Highlights
 
-- Advantages of TailwindCSS
+- **Tailwind CSS v4.** Utility-first, atomic classes, fast feedback with `rsbuild`.
+- **Design tokens.** Colours, type and spacing as tokens; sizes and spacing follow the golden ratio.
+- **Lightweight.** Few dependencies and no router in the demos (see below).
+- **Registry.** Ready demos in [`registry/`](./registry/README.md) to copy and edit.
+- **CLI.** Copy a demo or a component from the registry: see [Quick start](https://github.com/viperfoundation/ton-design-system/wiki/Quick-start).
+- **Apple Studio.** Prototype iOS and macOS interfaces on the web, with Viper Messenger and Viper Browser mockups.
 
-  TailwindCSS offers flexibility and scalability with its utility-first approach.  
-  It allows for fast, customizable UI development without imposing design constraints.
+## Registry
 
-- Awesome DX (Developer Experience)
+| Folder | What it is |
+| --- | --- |
+| [`registry/patterns-react`](./registry/patterns-react) | TDS foundations and patterns in React: colours, tokens, components, themes (incl. Telegram Mini App) |
+| [`registry/apple-studio`](./registry/apple-studio) | iOS-style app prototype with a size/screenshot workbench, plus macOS and iPhone mockups of Viper Messenger and Viper Browser |
 
-  TailwindCSS improves developer experience by offering instant feedback, comprehensive documentation, and tools like `rsbuild` for optimized development workflows.
+### Patterns (React)
 
-- Atomic CSS
+![Patterns React](./docs/images/App.jpeg)
 
-  TailwindCSS automates the generation of atomic classes, where each class does one specific thing, ensuring small, reusable, and predictable CSS.
+### Apple Studio
 
-- Design Tokens
+![Apple Studio workbench](./docs/images/apple-studio-workbench.png)
 
-  Design tokens provide a system for values like colors, typography, and spacing.  
-  The example includes the golden ratio for generating dynamic spacing, font sizes, and more, ensuring design consistency across the app.
+Mockups (`registry/apple-studio/public/mockups`): a macOS desktop with Viper Browser and Viper Messenger windows,
 
-- Lightweight
+![macOS desktop](./docs/images/apple-studio-mac-desktop.png)
 
-  TailwindCSS is lightweight, which offer a lean, production-ready solution for creating fast and optimized products.
+the same apps as single macOS windows,
 
-- Ready to go patterns
+![macOS windows](./docs/images/apple-studio-mac-windows.png)
 
-  A folder (registry/patterns) with pre-built, customizable UI patterns, enabling quick prototyping and reusable components for rapid development.  
-  Checkout [patterns](https://github.com/systemdesigndao/ton-design-system/tree/master/registry#patterns).
+and on iPhone (home screen, Messenger, Browser).
 
-- CLI
-
-  You can copy projects and components from the `registry` with the CLI. See [TDS Wiki Quick Start](https://github.com/systemdesigndao/ton-design-system/wiki/Quick-start).
-
-- iOS Web shadcn
-
-  Prototype right in Web using AI tools.
-
-## More examples
-
-- Examples of usages within [`ton-design-system/registry`](https://github.com/systemdesigndao/ton-design-system/blob/master/registry/README.md#contain)
-- Example of usage with [`next-typescript`](https://github.com/designervoid/ton-design-system-next-typescript)
-- Example of usage with [`rn-typescript`](https://github.com/designervoid/ton-design-system-rn-typescript)
-
-### Raw
-
-![Screenshot](./docs/images/App.jpeg)
-
-### iOS Web shadcn
-
-![Screenshot](./docs/images/workbench-ios-web-shadcn.png)
-
-[`ton-design-system/registry/ios-web-shadcn`](https://github.com/viperfoundation/ton-design-system/blob/master/registry/ios-web-shadcn)
+![iPhone](./docs/images/apple-studio-iphone.png)
 
 ## No router (security tradeoff)
 
-The demos (`registry/patterns-react`, `registry/ios-web-shadcn`) have no router. Each `App` renders one component: one page with the demos, and the iOS mock switches its screens with React state.
+The demos (`registry/patterns-react`, `registry/apple-studio`) have no router. Each `App` renders one component: one page with the demos, and the iOS mock switches its screens with React state.
 
 Yes, one component in `App` is an anti-pattern for a real app. We chose it on purpose: `react-router` kept getting security advisories (ReDoS in path matching, open redirects, CSRF and XSS bypasses, prototype pollution in its SSR deserializer, 12 Dependabot alerts here at once). A design-system demo needs no URLs, so the dependency was not worth its risk. Fewer dependencies, fewer advisories. If you build a real app on TDS, add the router you trust and keep it updated.
 
 ## License
 
-MIT
+MIT, see [LICENSE.md](./LICENSE.md).

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390,height=844">
+<title>Home</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:390px;height:844px;overflow:hidden;background:#000}
+body{position:relative;font:12px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;color:#fff;-webkit-font-smoothing:antialiased;user-select:none}
+#wall{position:absolute;inset:0;background:
+ radial-gradient(420px 380px at 85% 10%,rgba(72,214,150,.65),transparent 65%),
+ radial-gradient(420px 420px at 0% 85%,rgba(18,120,140,.7),transparent 65%),
+ linear-gradient(170deg,#11332a 0%,#071712 55%,#020b08 100%)}
+#home{position:absolute;inset:0;transition:transform .42s cubic-bezier(.2,.85,.25,1),filter .42s}
+body.app-open #home{transform:scale(.92);filter:blur(6px) brightness(.7)}
+/* status bar */
+#sb{position:absolute;left:0;right:0;top:0;height:54px;z-index:50;pointer-events:none;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 52px;font-weight:600;font-size:17px}
+#sb .r{display:flex;gap:6px;align-items:center}
+#sb svg{height:13px}
+#island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:125px;height:37px;border-radius:20px;background:#000;z-index:51}
+/* grid */
+#grid{position:absolute;top:72px;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);row-gap:26px;padding:0 22px}
+.ap{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+.ap .ic{width:62px;height:62px;border-radius:14.5px;background-size:cover;background-position:center;box-shadow:0 2px 8px rgba(0,0,0,.25);display:grid;place-items:center;transition:transform .12s}
+.ap:active .ic{transform:scale(.9)}
+.ap .ic svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ap span{font-size:12px;text-shadow:0 1px 3px rgba(0,0,0,.4);white-space:nowrap}
+#widget{grid-column:1/span 4;height:150px;border-radius:24px;background:rgba(255,255,255,.12);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between}
+#widget small{font-size:13px;font-weight:600;color:rgba(255,255,255,.75)}
+#widget b{font-size:44px;font-weight:300;letter-spacing:-.02em}
+#widget div{font-size:13px;color:rgba(255,255,255,.75)}
+#search{position:absolute;bottom:128px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:16px;background:rgba(255,255,255,.18);backdrop-filter:blur(20px);font-size:13px;font-weight:500;display:flex;gap:5px;align-items:center}
+#dock{position:absolute;left:12px;right:12px;bottom:12px;height:96px;border-radius:34px;background:rgba(255,255,255,.16);backdrop-filter:blur(30px) saturate(1.5);-webkit-backdrop-filter:blur(30px) saturate(1.5);display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding:0 10px}
+#dock .ap span{display:none}
+/* app */
+#app{position:absolute;left:0;top:0;width:390px;height:844px;z-index:20;transform-origin:0 0;display:none;overflow:hidden;border-radius:0;background:#000}
+#app.on{display:block}
+#app iframe{position:absolute;inset:0;width:390px;height:844px;border:0;display:none;background:#000}
+#app iframe.on{display:block}
+#hb{position:absolute;left:0;right:0;bottom:0;height:26px;z-index:60;display:none;touch-action:none;cursor:grab}
+#hb i{position:absolute;left:50%;bottom:8px;width:136px;height:5px;margin-left:-68px;border-radius:3px;background:#fff}
+body.app-open #hb{display:block}
+</style>
+</head>
+<body>
+<div id="home">
+  <div id="wall"></div>
+  <div id="grid">
+    <div id="widget"><small>TON</small><b id="wTime"></b><div>Offline-ready · end-to-end</div></div>
+    <div class="ap" data-app="messenger"><div class="ic" style="background-image:url(img/messenger.jpg)"></div><span>Viper</span></div>
+    <div class="ap" data-app="browser"><div class="ic" style="background-image:url(img/browser.jpg)"></div><span>Viper Browser</span></div>
+    <div class="ap ph"><div class="ic" style="background:linear-gradient(#5fb2ff,#2c6fd6)"><svg viewBox="0 0 24 24"><path d="M3 7.5a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><span>Files</span></div>
+    <div class="ap ph"><div class="ic" style="background:linear-gradient(#ffe58a,#f4c430)"><svg viewBox="0 0 24 24" style="stroke:#7a5a00"><path d="M6 7h12M6 11h12M6 15h8"/></svg></div><span>Notes</span></div>
+    <div class="ap ph"><div class="ic" style="background:linear-gradient(#ff8a65,#e0533a)"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></div><span>Calendar</span></div>
+    <div class="ap ph"><div class="ic" style="background:linear-gradient(#7ad7ff,#2a9bd8)"><svg viewBox="0 0 24 24"><circle cx="9" cy="10" r="3.5"/><path d="M14 16.5a4.5 4.5 0 0 0-4-6.3M7 17h10a3.5 3.5 0 0 0 0-7h-.3"/></svg></div><span>Weather</span></div>
+    <div class="ap ph"><div class="ic" style="background:linear-gradient(#3b3b40,#1c1c20)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg></div><span>Clock</span></div>
+    <div class="ap ph"><div class="ic" style="background:linear-gradient(#8e8e93,#4a4a4f)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg></div><span>Settings</span></div>
+  </div>
+  <div id="search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg>Search</div>
+  <div id="dock">
+    <div class="ap" data-app="messenger"><div class="ic" style="background-image:url(img/messenger.jpg)"></div><span>Viper</span></div>
+    <div class="ap" data-app="browser"><div class="ic" style="background-image:url(img/browser.jpg)"></div><span>Viper Browser</span></div>
+    <div class="ap ph"><div class="ic" style="background:linear-gradient(#6be37a,#22b24c)"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg></div><span>Phone</span></div>
+    <div class="ap ph"><div class="ic" style="background:linear-gradient(#5a5a60,#2a2a2e)"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/></svg></div><span>Camera</span></div>
+  </div>
+</div>
+<div id="app"></div>
+<div id="island"></div>
+<div id="sb"><span id="time">9:41</span><span class="r">
+  <svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg>
+  <svg viewBox="0 0 17 12"><path d="M8.5 2.3c2.3 0 4.4.9 6 2.4l1.2-1.2A10.2 10.2 0 0 0 8.5.6 10.2 10.2 0 0 0 1.3 3.5l1.2 1.2c1.6-1.5 3.7-2.4 6-2.4zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.2-1.2a6.8 6.8 0 0 0-9.6 0l1.2 1.2c1-.9 2.2-1.4 3.6-1.4zm0 3.4c.5 0 1 .2 1.3.5L8.5 11 7.2 9.6c.3-.3.8-.5 1.3-.5z" fill="#fff"/></svg>
+  <svg viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="rgba(255,255,255,.4)"/><rect x="2" y="2" width="17" height="9" rx="2.4" fill="#fff"/><path d="M25 4.5v4c.8-.3 1.4-1.1 1.4-2s-.6-1.7-1.4-2z" fill="rgba(255,255,255,.4)"/></svg>
+</span></div>
+<div id="hb"><i></i></div>
+<script src="i18n.js"></script>
+<script src="i18n-shell.js"></script>
+<script>
+'use strict';
+I18N.tr(document.body);
+const APPS = { messenger: 'apps/messenger/index.html?form=iphone' + I18N.q, browser: 'apps/browser/index.html?form=iphone' + I18N.q };
+const $ = s => document.querySelector(s);
+const frames = {}; let cur = null, busy = false;
+
+function tick() { const d = new Date(), t = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); $('#time').textContent = t; $('#wTime').textContent = t; }
+tick(); setInterval(tick, 10000);
+
+// The icon the app zooms out of: the one tapped, else the home-grid one.
+let lastIcon = {};
+const iconOf = app => lastIcon[app] || document.querySelector(`#grid .ap[data-app="${app}"] .ic`);
+function fromIcon(app) {
+  const r = iconOf(app).getBoundingClientRect();
+  return `translate(${r.left}px,${r.top}px) scale(${r.width / 390},${r.height / 844})`;
+}
+async function open(app) {
+  if (!APPS[app] || busy) return;
+  if (cur === app) return;
+  if (cur) await home(true);
+  busy = true;
+  let f = frames[app];
+  if (!f) { f = frames[app] = document.createElement('iframe'); f.title = app; f.src = APPS[app]; $('#app').appendChild(f); }
+  Object.values(frames).forEach(x => x.classList.toggle('on', x === f));
+  const A = $('#app'); A.classList.add('on'); document.body.classList.add('app-open'); cur = app;
+  await A.animate([{ transform: fromIcon(app), borderRadius: '60px', opacity: .3 }, { transform: 'none', borderRadius: '55px', opacity: 1, offset: .9 }, { transform: 'none', borderRadius: '0px', opacity: 1 }],
+    { duration: 460, easing: 'cubic-bezier(.2,.85,.25,1)' }).finished;
+  busy = false;
+  notify('opened', app);
+}
+async function home(quick) {
+  if (!cur || (busy && !quick)) return;
+  busy = true; const app = cur, A = $('#app');
+  document.body.classList.remove('app-open');
+  await A.animate([{ transform: A.style.transform || 'none', borderRadius: '55px', opacity: 1 }, { transform: fromIcon(app), borderRadius: '60px', opacity: 0 }],
+    { duration: quick ? 220 : 400, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' }).finished;
+  A.getAnimations().forEach(a => a.cancel()); A.style.transform = ''; A.classList.remove('on');
+  cur = null; busy = false;
+  notify('closed', app);
+}
+function notify(type, app) { if (parent !== window) parent.postMessage({ type, app, os: 'iphone' }, '*'); }
+
+document.querySelectorAll('.ap').forEach(a => a.addEventListener('click', () => {
+  if (a.dataset.app) { lastIcon[a.dataset.app] = a.querySelector('.ic'); open(a.dataset.app); }
+  else a.querySelector('.ic').animate([{ transform: 'scale(1)' }, { transform: 'scale(.88)' }, { transform: 'scale(1)' }], 260);
+}));
+
+// Home indicator: drag up to follow the finger, release past 60 px (or tap) to go home.
+const hb = $('#hb');
+hb.addEventListener('pointerdown', e => {
+  if (!cur || busy) return;
+  const y0 = e.clientY, A = $('#app'); let dy = 0;
+  hb.setPointerCapture(e.pointerId);
+  const mv = ev => { dy = Math.max(0, y0 - ev.clientY); const k = 1 - Math.min(dy / 900, .35); A.style.transform = `translate(${195 * (1 - k)}px,${422 * (1 - k) - dy * .4}px) scale(${k})`; A.style.borderRadius = Math.min(55, dy) + 'px'; };
+  const up = () => { hb.removeEventListener('pointermove', mv); hb.removeEventListener('pointerup', up); A.style.borderRadius = '';
+    if (dy > 60 || dy < 4) home(); else A.style.transform = ''; };
+  hb.addEventListener('pointermove', mv); hb.addEventListener('pointerup', up);
+});
+
+// API: ?open=browser|messenger and postMessage {type:'open', app} / {type:'home'} / {type:'close'}
+window.addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.type === 'open') open(d.app);
+  if (d.type === 'home' || d.type === 'close') home();
+});
+const q = new URLSearchParams(location.search).get('open');
+if (q) setTimeout(() => open(q.trim()), 300);
+if (parent !== window) parent.postMessage({ type: 'os-ready', os: 'iphone' }, '*');
+</script>
+</body>
+</html>

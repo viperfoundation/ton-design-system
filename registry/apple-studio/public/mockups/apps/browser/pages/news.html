@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TON Daily · news.ton</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f5f3ee;color:#161616;font:16px/1.5 Georgia,"Times New Roman",serif}
+a{color:inherit;text-decoration:none}
+header{border-bottom:3px double #161616;padding:18px 20px 10px;text-align:center}
+header h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.02em}
+header small{display:block;font:12px/1.6 -apple-system,Helvetica,Arial,sans-serif;color:#666;text-transform:uppercase;letter-spacing:.12em}
+nav{display:flex;justify-content:center;gap:20px;padding:8px;border-bottom:1px solid #ccc;font:13px -apple-system,Helvetica,Arial,sans-serif;color:#444}
+main{max-width:1060px;margin:0 auto;padding:22px 20px 50px;display:grid;grid-template-columns:2fr 1fr;gap:30px}
+.lead h2{font-size:clamp(24px,3.2vw,36px);line-height:1.15;margin:6px 0 10px}
+.kick{font:600 12px -apple-system,Helvetica,Arial,sans-serif;color:#0a7cff;text-transform:uppercase;letter-spacing:.08em}
+.img{height:220px;border-radius:4px;margin:14px 0;background:radial-gradient(circle at 30% 40%,#3aa0ff 0,#0b4fa8 40%,#06244d 100%);position:relative;overflow:hidden}
+.img:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 38px,rgba(255,255,255,.08) 38px 39px),repeating-linear-gradient(0deg,transparent 0 38px,rgba(255,255,255,.08) 38px 39px)}
+p{color:#333}
+aside article{border-top:1px solid #ccc;padding:12px 0}
+aside h3{font-size:18px;line-height:1.25;margin-top:3px}
+.demo{grid-column:1/-1;font:12px -apple-system,Helvetica,Arial,sans-serif;color:#888;text-align:center;border-top:1px solid #ccc;padding-top:14px}
+@media(max-width:700px){main{grid-template-columns:1fr}.img{height:150px}nav{gap:12px;overflow:hidden}}
+</style></head><body>
+<header><small>A TON Site · demo page</small><h1>TON Daily</h1></header>
+<nav><a href="/">Network</a><a href="/">DNS</a><a href="/">Storage</a><a href="/">Apps</a></nav>
+<main>
+<div class="lead"><span class="kick">Network</span><h2>How a .ton name finds its site without a central host</h2>
+<div class="img"></div>
+<p>A TON Site name is a record in TON DNS. It points to an ADNL address, and the page travels to the reader over RLDP, TON's encrypted peer-to-peer transport. There is no hosting company in the middle that can log who reads what.</p>
+<p style="margin-top:10px">Browsers such as Viper Browser carry a small TON proxy inside the app, so pages open with nothing to install and nothing to configure.</p></div>
+<aside>
+<article><span class="kick">Apps</span><h3><a href="http://vipermessenger.ton/">A messenger that also lives on TON</a></h3></article>
+<article><span class="kick">Storage</span><h3>.bag addresses: whole sites kept in TON Storage</h3></article>
+<article><span class="kick">DNS</span><h3>Short names, long life: renewing a .ton domain</h3></article>
+<article><span class="kick">Guides</span><h3><a href="http://vipermessenger.ton/blog/">Viper Blog: guides for 1.5.34</a></h3></article>
+</aside>
+<div class="demo">news.ton is a demo page bundled with this showcase.</div>
+</main>
+<script src="../../../i18n.js"></script><script src="../i18n.js"></script><script>I18N.tr(document.documentElement)</script>
+</body></html>
