@@ -20,14 +20,14 @@ The npm package is [`@designervoid/ton-design-system`](https://www.npmjs.com/pac
 - **Lightweight.** Few dependencies and no router in the demos (see below).
 - **Registry.** Ready demos in [`registry/`](./registry/README.md) to copy and edit.
 - **CLI.** Copy a demo or a component from the registry: see [Quick start](https://github.com/viperfoundation/ton-design-system/wiki/Quick-start).
-- **Apple Studio.** Prototype iOS and macOS interfaces on the web, with Viper Messenger and Viper Browser mockups.
+- **Apple Studio.** macOS and iPhone mockups of Viper Messenger and Viper Browser, live in the browser.
 
 ## Registry
 
 | Folder | What it is |
 | --- | --- |
 | [`registry/patterns-react`](./registry/patterns-react) | TDS foundations and patterns in React: colours, tokens, components, themes (incl. Telegram Mini App) |
-| [`registry/apple-studio`](./registry/apple-studio) | iOS-style app prototype with a size/screenshot workbench, plus macOS and iPhone mockups of Viper Messenger and Viper Browser |
+| [`registry/apple-studio`](./registry/apple-studio) | macOS and iPhone mockups of Viper Messenger and Viper Browser |
 
 ### Patterns (React)
 
@@ -35,9 +35,7 @@ The npm package is [`@designervoid/ton-design-system`](https://www.npmjs.com/pac
 
 ### Apple Studio
 
-![Apple Studio workbench](./docs/images/apple-studio-workbench.png)
-
-Mockups (`registry/apple-studio/public/mockups`): a macOS desktop with Viper Browser and Viper Messenger windows,
+A macOS desktop with Viper Browser and Viper Messenger windows,
 
 ![macOS desktop](./docs/images/apple-studio-mac-desktop.png)
 
@@ -51,7 +49,7 @@ and on iPhone (home screen, Messenger, Browser).
 
 ## No router (security tradeoff)
 
-The demos (`registry/patterns-react`, `registry/apple-studio`) have no router. Each `App` renders one component: one page with the demos, and the iOS mock switches its screens with React state.
+The demos have no router. `registry/patterns-react` renders one component: one page with the demos. The Apple Studio mockups are plain HTML pages.
 
 Yes, one component in `App` is an anti-pattern for a real app. We chose it on purpose: `react-router` kept getting security advisories (ReDoS in path matching, open redirects, CSRF and XSS bypasses, prototype pollution in its SSR deserializer, 12 Dependabot alerts here at once). A design-system demo needs no URLs, so the dependency was not worth its risk. Fewer dependencies, fewer advisories. If you build a real app on TDS, add the router you trust and keep it updated.
 
