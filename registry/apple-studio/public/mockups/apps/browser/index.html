@@ -569,7 +569,7 @@ document.addEventListener('pointerdown', e => { if (!e.target.closest('#menu,#me
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheets);
 $('scrim').onclick = closeSheets;
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { libPage = +b.dataset.p; renderLib(); });
-$('ppLink').onclick = e => { e.preventDefault(); confirmClearnet('https://viperfoundation.io/browser/privacy/'); };
+$('ppLink').onclick = e => e.preventDefault(); // mockup: no outside links
 $('licBtn').onclick = () => toast(T('Licences: TonUtils (Apache 2.0) and others'));
 
 // Optional control from the host page: {type:'browser-open', url}

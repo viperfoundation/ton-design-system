@@ -35,7 +35,7 @@ Use a frame in your own page:
 </div>
 ```
 
-`--w`/`--h` are the size the page is drawn at, `--s` is the scale. The mockups come from <https://viperfoundation.io/#browser>, see `public/mockups/NOTICE.md`.
+`--w`/`--h` are the size the page is drawn at, `--s` is the scale. Licence: see `public/mockups/NOTICE.md`.
 
 ## Quick Start
 
